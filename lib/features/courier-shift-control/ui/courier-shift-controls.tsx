@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ChevronRight, Coffee, LoaderCircle, Play } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
 import { updateMyShiftStatus } from '@/lib/entity/courier-presence';
@@ -11,7 +12,7 @@ import {
   sumCourierRewardKopecks,
 } from '@/lib/entity/route';
 import type { CourierShiftStatus } from '@/lib/entity/user';
-import { Button } from '@/lib/shared/ui/button';
+import { Button, IconButton } from '@/lib/shared/ui/button';
 import { ConfirmModal } from '@/lib/shared/ui/modal';
 
 type CourierShiftControlsProps = {
@@ -91,15 +92,29 @@ export function CourierShiftControls({
 
     return (
       <div className={className}>
-        <Button
-          type="button"
-          size="lg"
-          variant="primary"
+        <button
+          className="flex min-h-cta w-full items-center gap-3 rounded-card bg-primary p-5 text-left shadow-raised transition hover:bg-primary-dark disabled:opacity-90"
           disabled={loading}
           onClick={() => void changeStatus('ONLINE')}
+          type="button"
         >
-          {loading ? 'Запускаем...' : 'Начать смену'}
-        </Button>
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-control bg-white">
+            {loading ? (
+              <LoaderCircle className="size-6 animate-spin text-primary" />
+            ) : (
+              <Play className="size-6 text-primary" strokeWidth={2.5} />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold text-white">
+              {loading ? 'Запускаем...' : 'Начать смену'}
+            </p>
+            <p className="text-sm font-normal text-white/88">
+              Выйти на линию и принимать заказы
+            </p>
+          </div>
+          <ChevronRight className="size-5 shrink-0 text-white" strokeWidth={2.25} />
+        </button>
         {error ? <p className="mt-2 text-xs text-error">{error}</p> : null}
       </div>
     );
@@ -116,15 +131,20 @@ export function CourierShiftControls({
 
     return (
       <div className={className}>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
+        <IconButton
+          aria-label={label}
           disabled={loading}
           onClick={() => void changeStatus(next)}
+          size="md"
         >
-          {loading ? 'Обновляем...' : label}
-        </Button>
+          {loading ? (
+            <LoaderCircle className="size-4 animate-spin" />
+          ) : shiftStatus === 'ONLINE' ? (
+            <Coffee className="size-4" />
+          ) : (
+            <Play className="size-4" />
+          )}
+        </IconButton>
         {error ? <p className="mt-1 text-xs text-error">{error}</p> : null}
       </div>
     );
@@ -147,6 +167,7 @@ export function CourierShiftControls({
         type="button"
         size="md"
         variant="danger"
+        className="w-full"
         disabled={loading}
         onClick={() => void openEndShift()}
       >

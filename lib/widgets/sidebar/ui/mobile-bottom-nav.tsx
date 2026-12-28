@@ -48,9 +48,9 @@ export function MobileBottomNav() {
     <>
       <nav
         aria-label="Основная навигация"
-        className="shrink-0 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1000] bg-linear-to-b from-page/0 to-page px-6 pt-12 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="flex items-stretch">
+        <div className="pointer-events-auto flex items-center rounded-full bg-white px-2 py-1.5 shadow-raised">
           {primaryItems.map(({ label, href, icon: Icon }) => {
             const extraHrefs =
               role === 'COURIER' ? getCourierMobileNavExtraHrefs(href) : [];
@@ -60,13 +60,13 @@ export function MobileBottomNav() {
               <Link
                 key={href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex min-h-control min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 text-2xs font-normal transition-colors ${
+                aria-label={label}
+                className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full transition-colors ${
                   isActive ? 'text-primary' : 'text-gray-500'
                 }`}
                 href={href}
               >
-                <Icon className="size-5 shrink-0" strokeWidth={isActive ? 2.25 : 2} />
-                <span className="w-full truncate text-center leading-tight">{label}</span>
+                <Icon className="size-6 shrink-0" strokeWidth={isActive ? 2.25 : 2} />
               </Link>
             );
           })}
@@ -75,14 +75,14 @@ export function MobileBottomNav() {
             <button
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
-              className={`flex min-h-control min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 text-2xs font-normal transition-colors ${
+              aria-label="Ещё"
+              className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full transition-colors ${
                 moreActive || moreOpen ? 'text-primary' : 'text-gray-500'
               }`}
               onClick={() => setMoreOpen(true)}
               type="button"
             >
-              <Ellipsis className="size-5 shrink-0" strokeWidth={moreActive || moreOpen ? 2.25 : 2} />
-              <span className="w-full truncate text-center leading-tight">Ещё</span>
+              <Ellipsis className="size-6 shrink-0" strokeWidth={moreActive || moreOpen ? 2.25 : 2} />
             </button>
           ) : null}
         </div>

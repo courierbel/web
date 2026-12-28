@@ -24,7 +24,7 @@ function resolveVariant(status: RouteOrderStatus): HeroVariant {
 }
 
 function formatRouteCode(id: number): string {
-  return `MN-${id}`;
+  return `${id}`;
 }
 
 function getPickupAddress(route: Route): string {

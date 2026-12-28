@@ -1,6 +1,7 @@
 'use client';
 
 import { CourierHeartbeat } from '@/lib/features/courier-heartbeat';
+import { CourierMobileHeader } from '@/lib/widgets/courier-home';
 import { Header } from '@/lib/widgets/header';
 import { MobileBottomNav, Sidebar } from '@/lib/widgets/sidebar';
 
@@ -16,9 +17,12 @@ export function ProtectedLayout({ children }: ProtectedLayoutProps) {
         <Sidebar />
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+        <CourierMobileHeader />
+        <main className="relative min-h-0 flex-1 overflow-hidden max-md:[&_.overflow-y-auto]:pb-mobile-nav-clearance">
+          {children}
+        </main>
         <MobileBottomNav />
       </div>
     </div>

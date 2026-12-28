@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { LoginPage } from '@/lib/page/login';
 
 export const metadata: Metadata = {
-  title: 'Вход | Spryfin',
+  title: 'Вход',
 };
 
 export default function Page() {

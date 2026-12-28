@@ -1,5 +1,7 @@
 'use client';
 
+import { List, Route } from 'lucide-react';
+
 import { cn } from '@/lib/shared/lib/cn';
 
 export type OrdersViewMode = 'timeline' | 'list';
@@ -10,10 +12,10 @@ type OrdersViewSwitcherProps = {
   className?: string;
 };
 
-const OPTIONS: Array<{ id: OrdersViewMode; label: string }> = [
-  { id: 'timeline', label: 'Таймлайн' },
-  { id: 'list', label: 'Список' },
-];
+const OPTIONS = [
+  { value: 'timeline', label: 'Таймлайн', icon: Route },
+  { value: 'list', label: 'Список', icon: List },
+] as const;
 
 export function OrdersViewSwitcher({
   value,
@@ -22,26 +24,29 @@ export function OrdersViewSwitcher({
 }: OrdersViewSwitcherProps) {
   return (
     <div
+      role="radiogroup"
+      aria-label="Вид заказов"
       className={cn(
-        'inline-flex h-10 items-center rounded-control border border-gray-200 bg-white p-1 md:h-8',
+        'grid min-w-0 flex-1 grid-cols-2 gap-2 rounded-card border border-gray-200 bg-white p-1.5',
         className,
       )}
     >
       {OPTIONS.map((option) => {
-        const isActive = option.id === value;
+        const selected = option.value === value;
+        const Icon = option.icon;
         return (
           <button
-            key={option.id}
+            key={option.value}
             type="button"
-            aria-pressed={isActive}
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(option.value)}
             className={cn(
-              'h-full rounded-control px-3 text-xs font-bold transition md:text-sm',
-              isActive
-                ? 'bg-primary-tint text-primary'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700',
+              'inline-flex h-control items-center justify-center gap-2 rounded-control text-sm font-bold transition focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none',
+              selected ? 'bg-primary-tint text-primary' : 'text-gray-500 hover:bg-gray-50',
             )}
-            onClick={() => onChange(option.id)}
           >
+            <Icon className="size-4" />
             {option.label}
           </button>
         );

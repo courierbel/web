@@ -94,6 +94,9 @@
   --spacing-map-md: 16rem;
   --spacing-map-lg: 24rem;
   --spacing-bottom-nav: 3.5rem;
+  --spacing-mobile-nav-clearance: calc(
+    4.25rem + max(0.75rem, env(safe-area-inset-bottom))
+  );
 
   /* Shadows */
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -104,7 +107,7 @@
   --z-index-sticky: 1;
   --z-index-dropdown: 20;
   --z-index-header: 30;
-  --z-index-modal: 50;
+  --z-index-modal: 1001;
   --z-index-fullscreen: 60;
   --z-index-map-modal: 1000;
 }

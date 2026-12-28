@@ -13,10 +13,10 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Spryfin',
-    template: '%s | Spryfin',
+    default: 'Курьеръ',
+    template: '%s | Курьеръ',
   },
-  description: 'Spryfin — управление доставками',
+  description: 'Курьеръ — управление доставками',
 };
 
 export const viewport: Viewport = {

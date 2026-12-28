@@ -27,6 +27,12 @@ import { CreateDeliveryCta } from './create-delivery-cta';
 import { DashboardGreeting } from './dashboard-greeting';
 import { DashboardIssue } from './dashboard-issue';
 import { HeroDeliveryCarousel } from './hero-delivery-carousel';
+import {
+  HeroDeliveryCarouselSkeleton,
+  MetricsGridSkeleton,
+  RecentDeliveriesSkeleton,
+  RecentTransactionsSkeleton,
+} from './home-dashboard-skeletons';
 import { MetricsGrid, type DashboardMetric } from './metrics-grid';
 import { RecentDeliveries } from './recent-deliveries';
 import { RecentTransactions } from './recent-transactions';
@@ -62,6 +68,7 @@ export function HomeDashboard() {
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
   const [isCreatingDraft, setIsCreatingDraft] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +102,10 @@ export function HomeDashboard() {
           setCompleteToday([]);
           setRecentDeliveries([]);
           setRecentTransactions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
         }
       }
     };
@@ -176,7 +187,16 @@ export function HomeDashboard() {
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <DashboardGreeting displayName={displayName} companyName={companyName} />
 
-          {incomplete.length > 0 ? (
+          <div className="lg:hidden">
+            <CreateDeliveryCta
+              loading={isCreatingDraft}
+              onClick={() => void onCreateDelivery()}
+            />
+          </div>
+
+          {isLoading ? (
+            <HeroDeliveryCarouselSkeleton />
+          ) : incomplete.length > 0 ? (
             <section className="space-y-3">
               <h2 className="text-base font-bold text-midnight">Активные доставки</h2>
               <HeroDeliveryCarousel routes={incomplete} />
@@ -185,17 +205,27 @@ export function HomeDashboard() {
 
           {createError ? <DashboardIssue message={createError} /> : null}
 
-          <RecentDeliveries routes={recentDeliveries} />
+          {isLoading ? (
+            <RecentDeliveriesSkeleton />
+          ) : (
+            <RecentDeliveries routes={recentDeliveries} />
+          )}
         </div>
 
         <div className="flex w-full shrink-0 flex-col gap-5 lg:max-w-[400px] xl:max-w-[440px]">
-          <CreateDeliveryCta
-            loading={isCreatingDraft}
-            onClick={() => void onCreateDelivery()}
-          />
-          <MetricsGrid metrics={metrics} />
+          <div className="hidden lg:block">
+            <CreateDeliveryCta
+              loading={isCreatingDraft}
+              onClick={() => void onCreateDelivery()}
+            />
+          </div>
+          {isLoading ? <MetricsGridSkeleton /> : <MetricsGrid metrics={metrics} />}
           <BalanceCard amountLabel={formatRoutePrice(balance)} />
-          <RecentTransactions transactions={recentTransactions} />
+          {isLoading ? (
+            <RecentTransactionsSkeleton />
+          ) : (
+            <RecentTransactions transactions={recentTransactions} />
+          )}
         </div>
       </div>
     </div>

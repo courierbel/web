@@ -22,6 +22,7 @@ import {
   useEnsureCustomers,
 } from '@/lib/entity/user';
 import { ROUTES } from '@/lib/shared/config/routes';
+import { Skeleton } from '@/lib/shared/ui/skeleton';
 import { TransactionsMobileList } from '@/lib/widgets/transactions-mobile-list';
 import { TransactionsTable } from '@/lib/widgets/transactions-table';
 import {
@@ -192,7 +193,22 @@ export function TransactionsPage() {
 
       <div className="min-h-0 flex-1 overflow-hidden px-4 py-4 md:px-6">
         {listStatus === 'loading' && transactions.length === 0 ? (
-          <p className="text-sm text-gray-500">Загрузка…</p>
+          <div aria-busy="true" aria-label="Загрузка" className="flex flex-col gap-3">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div
+                key={index}
+                className="rounded-card border border-gray-200 bg-white p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="mt-2 h-3 w-28" />
+                  </div>
+                  <Skeleton className="h-5 w-20" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : null}
 
         {listStatus === 'failed' && transactions.length === 0 ? (

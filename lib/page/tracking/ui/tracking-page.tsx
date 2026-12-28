@@ -17,12 +17,14 @@ import {
   type RouteKanbanColumn,
 } from '@/lib/entity/route';
 import { selectCouriers, useEnsureCouriers } from '@/lib/entity/user';
+import { CourierMapPage } from '@/lib/page/courier-map';
+import { Dropdown, FilterButton, PageToolbar } from '@/lib/shared/ui';
+import { PageState } from '@/lib/shared/ui/state';
 import {
   CourierTrackingMap,
   type CourierLabelById,
 } from '@/lib/widgets/courier-tracking-map';
 import { TrackingCouriersPanel } from '@/lib/widgets/tracking-couriers-panel';
-import { Dropdown, FilterButton, PageToolbar } from '@/lib/shared/ui';
 
 const POLL_INTERVAL_MS = 4_000;
 
@@ -74,7 +76,7 @@ function isInProgressDelivery(route: Route): boolean {
   return column === 'accepted' || column === 'in_transit';
 }
 
-export function TrackingPage() {
+function StaffTrackingPage() {
   useEnsureCouriers();
   const dispatch = useAppDispatch();
   const couriers = useAppSelector(selectCouriers);
@@ -262,4 +264,22 @@ export function TrackingPage() {
       </div>
     </div>
   );
+}
+
+export function TrackingPage() {
+  const profile = useAppSelector((state) => state.user.profile);
+
+  if (!profile) {
+    return <PageState>Загрузка...</PageState>;
+  }
+
+  if (profile.role === 'COURIER') {
+    return <CourierMapPage />;
+  }
+
+  if (profile.role === 'CUSTOMER') {
+    return <PageState>Карта недоступна для вашей роли.</PageState>;
+  }
+
+  return <StaffTrackingPage />;
 }

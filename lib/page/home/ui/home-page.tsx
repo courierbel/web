@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/lib/app/store/hooks';
 import { CourierHomePage } from '@/lib/page/courier-home';
 import { ROUTES } from '@/lib/shared/config/routes';
+import { Skeleton } from '@/lib/shared/ui/skeleton';
 import { HomeDashboard } from '@/lib/widgets/home-dashboard';
 
 export function HomePage() {
@@ -21,7 +22,17 @@ export function HomePage() {
   }, [profile, isCustomer, isCourier, router]);
 
   if (!profile) {
-    return <p className="px-4 py-4 text-sm text-gray-500">Загрузка...</p>;
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Загрузка"
+        className="flex h-full flex-col gap-5 px-4 py-5 md:px-6"
+      >
+        <Skeleton className="h-24 w-full rounded-card-lg" />
+        <Skeleton className="h-40 w-full rounded-card-lg" />
+        <Skeleton className="h-40 w-full rounded-card-lg" />
+      </div>
+    );
   }
 
   if (isCourier) {

@@ -37,6 +37,8 @@ import { CourierCurrentStepCard } from '@/lib/widgets/courier-current-step';
 import { RouteMap } from '@/lib/widgets/route-map';
 import { OptionChipGroup, type OptionChipItem } from '@/lib/widgets/route-wizard-ui';
 
+import { CourierDeliveryDetailSkeleton } from './courier-delivery-detail-skeleton';
+
 type DetailTab = 'info' | 'map';
 
 const DETAIL_TABS: readonly OptionChipItem<DetailTab>[] = [
@@ -302,7 +304,7 @@ function RouteBadges({ route }: { route: Route }) {
 
 function CourierDetailHeader({ route }: { route: Route }) {
   return (
-    <div className="shrink-0 border-b border-gray-200 bg-white px-4 py-2.5">
+    <div className="shrink-0 border-b border-gray-200 bg-white px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5">
       <div className="flex items-center gap-2">
         <IconButton aria-label="Назад" href={ROUTES.home} size="sm">
           <ArrowLeft className="size-4" />
@@ -339,7 +341,7 @@ function RouteDetailLayout({
   const [tab, setTab] = useState<DetailTab>('info');
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-page">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-page max-md:pb-mobile-nav-clearance">
       <CourierDetailHeader route={route} />
 
       <div className="shrink-0 px-4 pt-4">
@@ -520,7 +522,7 @@ export function CourierDeliveryDetailPage() {
     if (status === 'failed') {
       return <PageState tone="error">{error ?? 'Не удалось загрузить заказ'}</PageState>;
     }
-    return <PageState>Загрузка...</PageState>;
+    return <CourierDeliveryDetailSkeleton />;
   }
 
   const myCourierId = profile?.role === 'COURIER' ? profile.courier.id : null;

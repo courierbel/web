@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Building2, MapPin } from 'lucide-react';
 
-import { useAppDispatch } from '@/lib/app/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
 import type { Route, Waypoint } from '@/lib/entity/route';
 import {
   claimRoute,
@@ -151,6 +151,12 @@ export function ClaimRouteButton({
   onClaimed,
 }: ClaimRouteButtonProps) {
   const dispatch = useAppDispatch();
+  const profile = useAppSelector((state) => state.user.profile);
+  const shiftStatus =
+    profile?.role === 'COURIER'
+      ? profile.courier.courierPresence.shiftStatus
+      : null;
+  const canClaim = shiftStatus === 'ONLINE';
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -176,7 +182,7 @@ export function ClaimRouteButton({
         size={size}
         variant={variant}
         className={className}
-        disabled={loading}
+        disabled={loading || !canClaim}
         onClick={() => {
           setError(null);
           setOpen(true);
@@ -184,6 +190,9 @@ export function ClaimRouteButton({
       >
         {label}
       </Button>
+      {!canClaim ? (
+        <p className="mt-2 text-sm text-gray-500">Выйдите на линию</p>
+      ) : null}
       {error && !open ? (
         <p className="px-4 py-2 text-sm text-error">{error}</p>
       ) : null}

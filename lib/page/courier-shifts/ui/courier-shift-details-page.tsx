@@ -12,8 +12,12 @@ import {
 import { ROUTES } from '@/lib/shared/config/routes';
 import { DetailPageHeader, PageContainer } from '@/lib/shared/ui/layout';
 import { SectionCard } from '@/lib/shared/ui/card';
+import { Skeleton } from '@/lib/shared/ui/skeleton';
 import { EmptyState, PageState } from '@/lib/shared/ui/state';
-import { CourierOrderCard } from '@/lib/widgets/courier-order-card';
+import {
+  CourierOrderCard,
+  CourierOrderCardSkeletonList,
+} from '@/lib/widgets/courier-order-card';
 
 function formatDuration(startAt: string, endAt: string | null): string {
   const start = new Date(startAt).getTime();
@@ -94,7 +98,26 @@ export function CourierShiftDetailsPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <PageContainer className="flex flex-col gap-4 py-4">
           {status === 'idle' || status === 'loading' ? (
-            <PageState>Загрузка...</PageState>
+            <div aria-busy="true" aria-label="Загрузка" className="flex flex-col gap-4">
+              <SectionCard bodyClassName="p-4">
+                <Skeleton className="h-4 w-28" />
+                <div className="mt-3 flex flex-wrap gap-6">
+                  <div>
+                    <Skeleton className="h-3 w-12" />
+                    <Skeleton className="mt-2 h-4 w-20" />
+                  </div>
+                  <div>
+                    <Skeleton className="h-3 w-12" />
+                    <Skeleton className="mt-2 h-4 w-8" />
+                  </div>
+                  <div>
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="mt-2 h-4 w-16" />
+                  </div>
+                </div>
+              </SectionCard>
+              <CourierOrderCardSkeletonList count={2} />
+            </div>
           ) : status === 'failed' ? (
             <PageState tone="error">{error ?? 'Ошибка загрузки'}</PageState>
           ) : (

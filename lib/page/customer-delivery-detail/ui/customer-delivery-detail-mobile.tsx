@@ -495,15 +495,16 @@ function FullscreenMapModal({
 }) {
   return (
     <Modal
-      bodyClassName="p-0"
+      bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden !p-0"
+      className="h-dvh max-h-dvh border-0"
       mobile="fullscreen"
       onClose={onClose}
       open={open}
       size="lg"
-      title={`Интерактивная карта · ${formatRouteNumber(route.id)}`}
+      title={`Карта · ${formatRouteNumber(route.id)}`}
     >
       <RouteMap
-        className="h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full sm:h-[70dvh]"
+        className="h-full min-h-0 w-full flex-1"
         courierId={route.courierId}
         routeToZones={route.routeToZones}
         waypoints={route.waypoints}
@@ -589,7 +590,7 @@ export function CustomerDeliveryDetailMobile({
             {editError ? <p className="text-center text-sm text-error">{editError}</p> : null}
 
             <Button onClick={() => setIsMapOpen(true)} size="lg">
-              Открыть интерактивную карту
+              Открыть карту
             </Button>
           </div>
         </div>

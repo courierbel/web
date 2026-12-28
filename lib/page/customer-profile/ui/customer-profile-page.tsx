@@ -14,6 +14,7 @@ import { PageContainer } from '@/lib/shared/ui/layout';
 import { PageState } from '@/lib/shared/ui/state';
 import { CustomerSenderDataManager } from '@/lib/widgets/customer-sender-data-manager';
 
+import { CustomerProfileMobile } from './customer-profile-mobile';
 import { LegalDataSection } from './legal-data-section';
 
 type ProfileTab = 'general' | 'legal' | 'sender' | 'balance';
@@ -30,18 +31,12 @@ const TABS: Array<{
   { id: 'balance', label: 'Баланс', shortLabel: 'Баланс', icon: Wallet },
 ];
 
-export function CustomerProfilePage() {
+function CustomerProfileDesktop() {
   const profile = useAppSelector((state) => state.user.profile);
   const [activeTab, setActiveTab] = useState<ProfileTab>('general');
 
-  if (!profile) {
-    return <PageState className="md:px-6">Загрузка профиля...</PageState>;
-  }
-
-  if (profile.role !== 'CUSTOMER') {
-    return (
-      <PageState className="md:px-6">Страница профиля доступна только клиентам.</PageState>
-    );
+  if (!profile || profile.role !== 'CUSTOMER') {
+    return null;
   }
 
   const { customer } = profile;
@@ -124,5 +119,30 @@ export function CustomerProfilePage() {
         ) : null}
       </PageContainer>
     </div>
+  );
+}
+
+export function CustomerProfilePage() {
+  const profile = useAppSelector((state) => state.user.profile);
+
+  if (!profile) {
+    return <PageState className="md:px-6">Загрузка профиля...</PageState>;
+  }
+
+  if (profile.role !== 'CUSTOMER') {
+    return (
+      <PageState className="md:px-6">Страница профиля доступна только клиентам.</PageState>
+    );
+  }
+
+  return (
+    <>
+      <div className="h-full md:hidden">
+        <CustomerProfileMobile profile={profile} />
+      </div>
+      <div className="hidden h-full md:block">
+        <CustomerProfileDesktop />
+      </div>
+    </>
   );
 }

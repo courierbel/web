@@ -26,6 +26,7 @@ import { Badge } from '@/lib/shared/ui/badge';
 import { Button } from '@/lib/shared/ui/button';
 import { Card } from '@/lib/shared/ui/card';
 import { PageContainer } from '@/lib/shared/ui/layout';
+import { Skeleton } from '@/lib/shared/ui/skeleton';
 import { PageState } from '@/lib/shared/ui/state';
 
 const PROFILE_LINKS = [
@@ -40,7 +41,38 @@ export function CourierProfilePage() {
   const profile = useAppSelector((state) => state.user.profile);
 
   if (!profile) {
-    return <PageState>Загрузка профиля...</PageState>;
+    return (
+      <div className="h-full min-h-0 overflow-y-auto">
+        <PageContainer className="flex flex-col gap-4 py-4">
+          <div aria-busy="true" aria-label="Загрузка" className="flex flex-col gap-4">
+            <Skeleton className="h-6 w-24" />
+            <Card>
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="mt-2 h-4 w-36" />
+              <Skeleton className="mt-2 h-4 w-44" />
+            </Card>
+            <Card>
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="mt-2 h-8 w-28" />
+              <Skeleton className="mt-3 h-4 w-40" />
+            </Card>
+            <div className="overflow-hidden rounded-card border border-border bg-white shadow-card">
+              <div className="px-4 py-3.5">
+                <Skeleton className="h-4 w-40" />
+              </div>
+              <div className="border-t border-gray-100 px-4 py-3.5">
+                <Skeleton className="h-4 w-28" />
+              </div>
+              <div className="border-t border-gray-100 px-4 py-3.5">
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
+            <Skeleton className="h-10 w-40" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </PageContainer>
+      </div>
+    );
   }
 
   if (profile.role !== 'COURIER') {

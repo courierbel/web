@@ -10,7 +10,10 @@ import {
 import { ROUTES } from '@/lib/shared/config/routes';
 import { useInfiniteSentinel } from '@/lib/shared/lib/hooks';
 import { EmptyState, LoadMoreFooter, PageState } from '@/lib/shared/ui/state';
-import { CourierOrderCard } from '@/lib/widgets/courier-order-card';
+import {
+  CourierOrderCard,
+  CourierOrderCardSkeletonList,
+} from '@/lib/widgets/courier-order-card';
 import {
   DateFilters,
   DEFAULT_TOOLBAR_FILTERS,
@@ -155,7 +158,7 @@ export function CourierHistoryPage() {
 
       <div className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
         {listStatus === 'idle' || (listStatus === 'loading' && routes.length === 0) ? (
-          <PageState>Загрузка...</PageState>
+          <CourierOrderCardSkeletonList count={3} />
         ) : listStatus === 'failed' && routes.length === 0 ? (
           <PageState tone="error">{error ?? 'Не удалось загрузить историю'}</PageState>
         ) : routes.length === 0 ? (

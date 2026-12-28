@@ -26,7 +26,7 @@ export function PageToolbar({
   return (
     <div
       className={cn(
-        'relative z-dropdown shrink-0 border-b border-gray-200 bg-white px-4 py-3 md:px-6 md:py-2.5',
+        'relative z-dropdown shrink-0 border-b border-gray-200 bg-white px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 md:px-6 md:py-2.5',
         className,
       )}
     >

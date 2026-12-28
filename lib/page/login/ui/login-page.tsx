@@ -1,11 +1,20 @@
 'use client';
 
+import { Truck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
 import { login, selectIsAuthenticated } from '@/lib/entity/auth';
 import { ROUTES } from '@/lib/shared/config/routes';
+import {
+  formatByPhone,
+  isByPhoneComplete,
+  resolvePhoneDigitsInput,
+} from '@/lib/shared/lib/phone';
+import { Button } from '@/lib/shared/ui/button';
+import { Card } from '@/lib/shared/ui/card';
+import { FormField, Input, PhoneInput } from '@/lib/shared/ui/input';
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
@@ -17,6 +26,10 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const phoneDisplay =
+    phone.length > 0 ? formatByPhone(phone).replace('+375 ', '') : '';
+  const canSubmit = isByPhoneComplete(phone) && password.length > 0;
+
   useEffect(() => {
     if (isAuthenticated) {
       router.replace(ROUTES.home);
@@ -25,6 +38,11 @@ export function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!canSubmit || isSubmitting) {
+      return;
+    }
+
     setError(null);
     setIsSubmitting(true);
 
@@ -39,57 +57,72 @@ export function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-full items-center justify-center bg-primary px-4 py-12">
-      <div className="w-full max-w-md rounded-card-lg border border-white/10 bg-midnight/40 p-8 shadow-raised backdrop-blur">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-white">Вход в Spryfin</h1>
-          <p className="mt-2 text-sm text-white/70">Введите телефон и пароль для входа</p>
+    <main className="flex min-h-dvh items-center justify-center bg-page px-4 py-12">
+      <Card className="w-full max-w-md p-6 sm:p-8" size="lg">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary">
+            <Truck className="size-6 text-white" strokeWidth={2.25} />
+          </div>
+          <p className="text-xl font-bold tracking-tight text-midnight">Курьеръ</p>
+          <h1 className="mt-5 text-2xl font-bold text-gray-900">Вход</h1>
+          <p className="mt-2 text-sm text-gray-500">
+            Введите телефон и пароль, чтобы продолжить
+          </p>
         </div>
 
         <form className="space-y-5" onSubmit={handleSubmit}>
-          <label className="block space-y-2">
-            <span className="text-sm font-normal text-white/80">Телефон</span>
-            <input
-              autoComplete="tel"
-              className="w-full rounded-control border border-white/10 bg-midnight/60 px-4 py-3 text-base text-white outline-none transition focus:border-white/40 focus:ring-2 focus:ring-white/60"
-              name="phone"
-              onChange={(event) => setPhone(event.target.value)}
-              placeholder="+375 (XX) XXX-XX-XX"
-              required
-              type="tel"
-              value={phone}
-            />
-          </label>
+          <FormField label="Телефон" required>
+            {({ id }) => (
+              <PhoneInput
+                autoComplete="tel-national"
+                id={id}
+                name="phone"
+                onChange={(event) =>
+                  setPhone(
+                    resolvePhoneDigitsInput(phone, `+375 ${event.target.value}`),
+                  )
+                }
+                placeholder="(xx) xxx-xx-xx"
+                required
+                value={phoneDisplay}
+              />
+            )}
+          </FormField>
 
-          <label className="block space-y-2">
-            <span className="text-sm font-normal text-white/80">Пароль</span>
-            <input
-              autoComplete="current-password"
-              className="w-full rounded-control border border-white/10 bg-midnight/60 px-4 py-3 text-base text-white outline-none transition focus:border-white/40 focus:ring-2 focus:ring-white/60"
-              name="password"
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="••••••••"
-              required
-              type="password"
-              value={password}
-            />
-          </label>
+          <FormField label="Пароль" required>
+            {({ id }) => (
+              <Input
+                autoComplete="current-password"
+                id={id}
+                name="password"
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="••••••••"
+                required
+                type="password"
+                value={password}
+              />
+            )}
+          </FormField>
 
           {error ? (
-            <p className="rounded-control border border-error/40 bg-error/15 px-4 py-3 text-sm text-white">
+            <p
+              className="rounded-control bg-error-tint px-4 py-3 text-sm text-error"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
 
-          <button
-            className="w-full rounded-control bg-white px-4 py-3 text-sm font-bold text-primary transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isSubmitting}
+          <Button
+            className="w-full"
+            disabled={!canSubmit || isSubmitting}
+            size="lg"
             type="submit"
           >
             {isSubmitting ? 'Вход...' : 'Войти'}
-          </button>
+          </Button>
         </form>
-      </div>
+      </Card>
     </main>
   );
 }

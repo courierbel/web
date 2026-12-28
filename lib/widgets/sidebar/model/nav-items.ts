@@ -24,7 +24,7 @@ export type NavItem = {
 
 const homeItem: NavItem = { label: 'Главная', href: ROUTES.home, icon: Home };
 const deliveriesItem: NavItem = { label: 'Доставки', href: ROUTES.dashboard, icon: Truck };
-const myShiftItem: NavItem = { label: 'Моя смена', href: ROUTES.dashboard, icon: Truck };
+const myShiftItem: NavItem = { label: 'Доставки', href: ROUTES.dashboard, icon: Truck };
 const historyItem: NavItem = {
   label: 'История доставок',
   href: ROUTES.history,
@@ -68,13 +68,19 @@ export const MODERATOR_NAV_ITEMS: NavItem[] = [
 export const COURIER_NAV_ITEMS: NavItem[] = [
   homeItem,
   myShiftItem,
+  trackingItem,
   historyItem,
   shiftsItem,
   transactionsItem,
   profileItem,
 ];
 
-export const COURIER_MOBILE_NAV_ITEMS: NavItem[] = [homeItem, myShiftItem, profileItem];
+export const COURIER_MOBILE_NAV_ITEMS: NavItem[] = [
+  homeItem,
+  myShiftItem,
+  trackingItem,
+  profileItem,
+];
 
 export const CUSTOMER_NAV_ITEMS: NavItem[] = [
   homeItem,

@@ -1,52 +1,39 @@
 'use client';
 
-import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
 import {
   fetchCourierAvailableRoutes,
-  fetchCourierCompletedRoutesRequest,
   fetchCourierInProgressRoutes,
-  formatRouteNumber,
   formatRoutePrice,
   getCourierRewardKopecks,
-  getGlobalRemainingStops,
-  sumCourierRewardKopecks,
   selectCourierAvailableError,
   selectCourierAvailableRoutes,
   selectCourierAvailableStatus,
   selectCourierInProgressRoutes,
-  type WaypointType,
+  selectCourierInProgressStatus,
 } from '@/lib/entity/route';
 import { ClaimRouteButton } from '@/lib/features/claim-route';
 import { CourierShiftControls } from '@/lib/features/courier-shift-control';
-import { ROUTES } from '@/lib/shared/config/routes';
 import { IconButton } from '@/lib/shared/ui/button';
-import { SectionCard } from '@/lib/shared/ui/card';
-import { PageContainer } from '@/lib/shared/ui/layout';
-import { EmptyState, PageState } from '@/lib/shared/ui/state';
-import { CourierOrderCard } from '@/lib/widgets/courier-order-card';
-import { CourierShiftHeader } from '@/lib/widgets/courier-shift-header';
-
-const NEXT_STOP_ACTION: Record<WaypointType, string> = {
-  PICKUP: 'Забрать',
-  DELIVERY: 'Привезти',
-  RETURN: 'Вернуть',
-};
-
-function formatOrdersCount(count: number): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) {
-    return `${count} заказ`;
-  }
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return `${count} заказа`;
-  }
-  return `${count} заказов`;
-}
+import { PageState } from '@/lib/shared/ui/state';
+import {
+  CourierHomeIdentity,
+  CourierHomePageSkeleton,
+  CourierInProgressBanner,
+  CourierOfflineHero,
+  CourierOrdersWaiting,
+  CourierPreviousShiftCard,
+  CourierRecentCompleted,
+  CourierShiftMetrics,
+  useCourierShiftSummary,
+} from '@/lib/widgets/courier-home';
+import {
+  CourierOrderCard,
+  CourierOrderCardSkeletonList,
+} from '@/lib/widgets/courier-order-card';
 
 export function CourierHomePage() {
   const dispatch = useAppDispatch();
@@ -55,11 +42,7 @@ export function CourierHomePage() {
   const status = useAppSelector(selectCourierAvailableStatus);
   const error = useAppSelector(selectCourierAvailableError);
   const inProgress = useAppSelector(selectCourierInProgressRoutes);
-
-  const [lastShiftIncome, setLastShiftIncome] = useState(0);
-  const [lastShiftCount, setLastShiftCount] = useState(0);
-  const [todayIncome, setTodayIncome] = useState(0);
-  const [summaryLoading, setSummaryLoading] = useState(false);
+  const inProgressStatus = useAppSelector(selectCourierInProgressStatus);
 
   const isCourier = profile?.role === 'COURIER';
   const shiftStatus = isCourier
@@ -67,10 +50,16 @@ export function CourierHomePage() {
     : null;
   const lastShift = isCourier ? profile.courier.lastShift : null;
   const isOnShift = shiftStatus === 'ONLINE' || shiftStatus === 'BREAK';
-  const greetingName = isCourier
-    ? profile.courier.title?.trim().split(/\s+/)[0] || 'курьер'
-    : 'курьер';
-  const nextStop = getGlobalRemainingStops(inProgress).next;
+  const {
+    currentShift,
+    previousShift,
+    recentCompleted,
+    refresh: refreshSummary,
+    status: summaryStatus,
+  } = useCourierShiftSummary({
+    enabled: Boolean(isCourier),
+    isOnShift,
+  });
 
   const refreshAvailable = useCallback(() => {
     void dispatch(fetchCourierAvailableRoutes());
@@ -79,33 +68,6 @@ export function CourierHomePage() {
   const refreshInProgress = useCallback(() => {
     void dispatch(fetchCourierInProgressRoutes());
   }, [dispatch]);
-
-  const refreshSummary = useCallback(async () => {
-    if (!lastShift?.startAt) {
-      setLastShiftIncome(0);
-      setLastShiftCount(0);
-      setTodayIncome(0);
-      return;
-    }
-
-    setSummaryLoading(true);
-    try {
-      const completed = await fetchCourierCompletedRoutesRequest({
-        courierShiftStartFrom: lastShift.startAt,
-        ...(lastShift.endAt ? { courierShiftStartTo: lastShift.endAt } : {}),
-      });
-      const income = sumCourierRewardKopecks(completed);
-      setLastShiftCount(completed.length);
-      setLastShiftIncome(income);
-      setTodayIncome(lastShift.endAt ? 0 : income);
-    } catch {
-      setLastShiftIncome(0);
-      setLastShiftCount(0);
-      setTodayIncome(0);
-    } finally {
-      setSummaryLoading(false);
-    }
-  }, [lastShift?.endAt, lastShift?.startAt]);
 
   const refreshOnShift = useCallback(() => {
     refreshAvailable();
@@ -117,112 +79,134 @@ export function CourierHomePage() {
     if (!isCourier) {
       return;
     }
-    void refreshSummary();
-  }, [isCourier, refreshSummary]);
-
-  useEffect(() => {
-    if (!isCourier || !isOnShift) {
-      return;
-    }
-    refreshAvailable();
     refreshInProgress();
+    if (isOnShift) {
+      refreshAvailable();
+    }
   }, [isCourier, isOnShift, refreshAvailable, refreshInProgress]);
 
   if (!profile) {
-    return <PageState>Загрузка...</PageState>;
+    return <CourierHomePageSkeleton />;
   }
 
   if (!isCourier || !shiftStatus) {
     return <PageState>Страница доступна только курьерам.</PageState>;
   }
 
+  const summaryLoading =
+    summaryStatus === 'idle' || summaryStatus === 'loading';
+  const inProgressLoading =
+    (inProgressStatus === 'idle' || inProgressStatus === 'loading') &&
+    inProgress.length === 0;
+  const availableLoading =
+    (status === 'idle' || status === 'loading') && available.length === 0;
+  const todayIncome = currentShift?.incomeKopecks ?? 0;
+  const shiftStartedAt = currentShift?.startAt ?? lastShift?.startAt ?? null;
+  const completedCount =
+    inProgressStatus === 'succeeded' && currentShift
+      ? Math.max(0, currentShift.routesCount - inProgress.length)
+      : summaryStatus === 'succeeded'
+        ? 0
+        : null;
+
   return (
-    <div className="h-full min-h-0 overflow-y-auto">
-      <PageContainer className="flex flex-col gap-4 py-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm text-gray-500">Привет,</p>
-            <h1 className="text-xl font-bold text-gray-900">{greetingName}</h1>
-          </div>
-          {isOnShift ? (
-            <IconButton aria-label="Обновить" onClick={refreshOnShift}>
-              <RefreshCw className="size-4" />
-            </IconButton>
-          ) : null}
+    <div className="h-full min-h-0 overflow-y-auto bg-page">
+      <div className="flex w-full flex-col gap-5 px-4 py-5 md:px-6 md:py-6 lg:px-8 lg:py-8">
+        <div className="hidden md:block">
+          <CourierHomeIdentity
+            actions={
+              isOnShift ? (
+                <>
+                  <CourierShiftControls mode="break-toggle" />
+                  <IconButton aria-label="Обновить" onClick={refreshOnShift}>
+                    <RefreshCw className="size-4" />
+                  </IconButton>
+                </>
+              ) : null
+            }
+            shiftStatus={shiftStatus}
+            title={profile.courier.title}
+          />
         </div>
 
         {!isOnShift ? (
-          <>
-            <SectionCard bodyClassName="p-4">
-              <h2 className="mb-2 text-sm font-bold text-gray-900">
-                Итоги предыдущей смены
-              </h2>
-              {summaryLoading ? (
-                <p className="text-sm text-gray-500">Загрузка...</p>
-              ) : lastShift ? (
-                <div className="flex flex-wrap gap-6 text-sm">
-                  <div>
-                    <p className="text-xs text-gray-400">Доход</p>
-                    <p className="font-bold text-gray-900">
-                      {formatRoutePrice(lastShiftIncome)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-400">Заказов</p>
-                    <p className="font-bold text-gray-900">{lastShiftCount}</p>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500">Смен ещё не было</p>
-              )}
-            </SectionCard>
-
-            <CourierShiftControls mode="start" />
-          </>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-5">
+              <CourierOfflineHero />
+              <CourierInProgressBanner
+                loading={inProgressLoading}
+                routes={inProgress}
+              />
+              <div className="hidden lg:block">
+                <CourierShiftControls mode="start" />
+              </div>
+            </div>
+            <div className="flex w-full shrink-0 flex-col gap-5 lg:max-w-[400px] xl:max-w-[440px]">
+              <CourierPreviousShiftCard
+                failed={summaryStatus === 'failed'}
+                loading={summaryLoading}
+                shift={previousShift}
+              />
+            </div>
+            <div className="lg:hidden">
+              <CourierShiftControls mode="start" />
+            </div>
+          </div>
         ) : (
           <>
-            <CourierShiftHeader
-              shiftStatus={shiftStatus}
-              shiftStartedAt={lastShift?.startAt ?? null}
+            <CourierShiftMetrics
+              completedCount={
+                summaryLoading || inProgressLoading ? null : (completedCount ?? 0)
+              }
               incomeKopecks={todayIncome}
+              loading={summaryLoading}
+              shiftStartedAt={shiftStartedAt}
             />
 
-            {inProgress.length > 0 ? (
-              <Link
-                className="flex items-center gap-3 rounded-card border border-gray-200 bg-white px-4 py-3"
-                href={ROUTES.dashboard}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-gray-900">
-                    В работе · {formatOrdersCount(inProgress.length)}
-                  </p>
-                  {nextStop ? (
-                    <p className="truncate text-sm text-gray-500">
-                      Далее:{' '}
-                      {nextStop.waypoint.waypointType
-                        ? NEXT_STOP_ACTION[nextStop.waypoint.waypointType]
-                        : 'Точка'}{' '}
-                      · {formatRouteNumber(nextStop.route.id)}
-                    </p>
-                  ) : null}
-                </div>
-                <ChevronRight className="size-4 shrink-0 text-gray-400" />
-              </Link>
-            ) : null}
+            <CourierInProgressBanner
+              loading={inProgressLoading}
+              routes={inProgress}
+            />
 
-            <h2 className="text-base font-bold text-gray-900">
-              Доступные заказы
-              {available.length > 0 ? ` · ${available.length}` : ''}
-            </h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-bold text-gray-900">
+                Доступные доставки
+              </h2>
+              <div className="flex items-center gap-2">
+                {available.length > 0 ? (
+                  <span className="rounded-full bg-primary-tint px-2.5 py-1 text-xs font-bold text-primary">
+                    {available.length}{' '}
+                    {available.length === 1 ? 'новая' : 'новых'}
+                  </span>
+                ) : null}
+                <IconButton
+                  aria-label="Обновить"
+                  className="md:hidden"
+                  onClick={refreshOnShift}
+                >
+                  <RefreshCw className="size-4" />
+                </IconButton>
+              </div>
+            </div>
 
-            {status === 'idle' || status === 'loading' ? (
-              <PageState>Загрузка заказов...</PageState>
+            {availableLoading ? (
+              <CourierOrderCardSkeletonList withAction />
             ) : status === 'failed' ? (
-              <PageState tone="error">
+              <PageState tone="error" onRetry={refreshAvailable}>
                 {error ?? 'Не удалось загрузить заказы'}
               </PageState>
             ) : available.length === 0 ? (
-              <EmptyState>Свободных заказов пока нет</EmptyState>
+              <div className="flex flex-col gap-5">
+                <CourierOrdersWaiting
+                  description="Новые заказы появятся здесь, как только их опубликуют. Можно обновить список вручную."
+                  onRefresh={refreshOnShift}
+                  title="Свободных заказов пока нет"
+                />
+                <CourierRecentCompleted
+                  loading={summaryLoading}
+                  routes={recentCompleted}
+                />
+              </div>
             ) : (
               <div className="flex flex-col gap-3">
                 {available.map((route) => (
@@ -245,7 +229,7 @@ export function CourierHomePage() {
             )}
           </>
         )}
-      </PageContainer>
+      </div>
     </div>
   );
 }

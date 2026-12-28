@@ -9,7 +9,10 @@ import {
 import { ROUTES } from '@/lib/shared/config/routes';
 import { useInfiniteSentinel } from '@/lib/shared/lib/hooks';
 import { EmptyState, LoadMoreFooter, PageState } from '@/lib/shared/ui/state';
-import { CourierShiftListItem } from '@/lib/widgets/courier-shift-list-item';
+import {
+  CourierShiftListItem,
+  CourierShiftListSkeleton,
+} from '@/lib/widgets/courier-shift-list-item';
 import {
   DateFilters,
   DEFAULT_TOOLBAR_FILTERS,
@@ -177,7 +180,7 @@ export function CourierShiftsPage() {
 
       <div className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
         {listStatus === 'idle' || (listStatus === 'loading' && !currentShift && previousShifts.length === 0) ? (
-          <PageState>Загрузка...</PageState>
+          <CourierShiftListSkeleton />
         ) : listStatus === 'failed' && !currentShift && previousShifts.length === 0 ? (
           <PageState tone="error">{error ?? 'Не удалось загрузить смены'}</PageState>
         ) : isEmpty ? (
