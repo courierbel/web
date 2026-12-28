@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import {
   Check,
@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 
+import { formatRouteNumber } from '@/lib/entity/route';
 import {
   fetchPublicCourierLocationRequest,
   fetchPublicDeliveryTrackRequest,
@@ -35,6 +36,10 @@ const PROGRESS_STEPS = [
   { id: 'on_the_way', label: 'В пути' },
   { id: 'arrived', label: 'Доставлено' },
 ] as const;
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
 
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
@@ -120,9 +125,9 @@ function ProgressTracker({ status }: { status: PublicTrackStatus }) {
   return (
     <div className="pt-1">
       <div className="relative flex items-start justify-between px-1">
-        <div className="absolute top-[11px] right-6 left-6 h-0.5 bg-slate-200" />
+        <div className="absolute top-[11px] right-6 left-6 h-0.5 bg-gray-200" />
         <div
-          className="absolute top-[11px] left-6 h-0.5 bg-blue-500 transition-all"
+          className="absolute top-[11px] left-6 h-0.5 bg-primary transition-all"
           style={{ width: filledWidth }}
         />
 
@@ -135,10 +140,10 @@ function ProgressTracker({ status }: { status: PublicTrackStatus }) {
               <div
                 className={`flex size-6 items-center justify-center rounded-full border-2 ${
                   isDone
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                    ? 'border-success bg-success text-white'
                     : isCurrent
-                      ? 'border-blue-500 bg-blue-500 text-white'
-                      : 'border-slate-200 bg-white'
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-gray-200 bg-white'
                 }`}
               >
                 {isDone ? (
@@ -148,8 +153,8 @@ function ProgressTracker({ status }: { status: PublicTrackStatus }) {
                 ) : null}
               </div>
               <p
-                className={`mt-2 text-center text-[10px] font-bold tracking-wide uppercase ${
-                  isDone || isCurrent ? 'text-slate-800' : 'text-slate-400'
+                className={`mt-2 text-center text-2xs font-bold tracking-label uppercase ${
+                  isDone || isCurrent ? 'text-midnight' : 'text-gray-400'
                 }`}
               >
                 {step.label}
@@ -172,6 +177,11 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
   );
   const [error, setError] = useState<string | null>(null);
   const [recenterNonce, setRecenterNonce] = useState(0);
+  const canGoBack = useSyncExternalStore(
+    subscribeNoop,
+    () => window.history.length > 1,
+    () => false,
+  );
   const hasLoadedOnceRef = useRef(false);
 
   useEffect(() => {
@@ -287,19 +297,19 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
 
   if (status === 'loading' || status === 'idle') {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-slate-100 px-4">
-        <p className="text-sm text-slate-500">Загрузка доставки...</p>
+      <main className="flex min-h-dvh items-center justify-center bg-gray-100 px-4">
+        <p className="text-sm text-gray-500">Загрузка доставки...</p>
       </main>
     );
   }
 
   if (status === 'failed' || !track || !trackStatus) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-slate-100 px-4">
-        <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-sm">
-          <Package className="mx-auto size-8 text-slate-300" />
-          <h1 className="mt-3 text-lg font-bold text-slate-900">Доставка не найдена</h1>
-          <p className="mt-2 text-sm text-slate-500">
+      <main className="flex min-h-dvh items-center justify-center bg-gray-100 px-4">
+        <div className="w-full max-w-md rounded-card-lg bg-white p-6 text-center shadow-sm">
+          <Package className="mx-auto size-8 text-gray-300" />
+          <h1 className="mt-3 text-lg font-bold text-midnight">Доставка не найдена</h1>
+          <p className="mt-2 text-sm text-gray-500">
             {error ?? 'Проверьте ссылку и попробуйте снова'}
           </p>
         </div>
@@ -308,7 +318,7 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
   }
 
   return (
-    <main className="relative h-dvh overflow-hidden bg-slate-200">
+    <main className="relative h-dvh overflow-hidden bg-gray-200">
       <PublicDeliveryMap
         className="absolute inset-0 h-full w-full"
         courierLocation={courierLocation}
@@ -318,24 +328,24 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
 
       <header className="absolute top-0 right-0 left-0 z-20 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="mx-auto flex max-w-lg items-center justify-between">
-          <button
-            aria-label="Назад"
-            className="flex size-10 items-center justify-center rounded-full bg-white/95 text-slate-800 shadow-md backdrop-blur"
-            onClick={() => {
-              if (window.history.length > 1) {
-                window.history.back();
-              }
-            }}
-            type="button"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <h1 className="text-base font-bold text-slate-900 drop-shadow-sm">
+          {canGoBack ? (
+            <button
+              aria-label="Назад"
+              className="flex size-10 items-center justify-center rounded-full bg-white/95 text-midnight shadow-md backdrop-blur"
+              onClick={() => window.history.back()}
+              type="button"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+          ) : (
+            <span aria-hidden className="size-10" />
+          )}
+          <h1 className="text-base font-bold text-midnight drop-shadow-sm">
             Отслеживание
           </h1>
           <button
             aria-label="Центрировать карту"
-            className="flex size-10 items-center justify-center rounded-full bg-white/95 text-slate-800 shadow-md backdrop-blur"
+            className="flex size-10 items-center justify-center rounded-full bg-white/95 text-midnight shadow-md backdrop-blur"
             onClick={() => setRecenterNonce((value) => value + 1)}
             type="button"
           >
@@ -345,9 +355,13 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
       </header>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex max-h-[78%] flex-col justify-end">
-        <div className="pointer-events-auto mx-auto w-full max-w-lg px-4 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]">
-          <section className="mb-3 flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-lg">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-500 text-white">
+        <div className="pointer-events-auto mx-auto w-full max-w-lg overflow-y-auto overscroll-contain px-4 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]">
+          <section className="mb-3 flex items-center gap-3 rounded-card bg-white px-3.5 py-3 shadow-lg">
+            <div
+              className={`flex size-11 shrink-0 items-center justify-center rounded-control text-white ${
+                trackStatus === 'delivered' ? 'bg-success' : 'bg-primary'
+              }`}
+            >
               {trackStatus === 'delivered' ? (
                 <Check className="size-5" strokeWidth={2.5} />
               ) : (
@@ -355,25 +369,25 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-slate-900">
+              <p className="truncate text-sm font-bold text-midnight">
                 {PUBLIC_TRACK_STATUS_TITLES[trackStatus]}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-gray-500">
                 Статус: {PUBLIC_TRACK_STATUS_LABELS[trackStatus]}
               </p>
             </div>
-            <span className="shrink-0 text-sm font-bold text-blue-500">
-              #{track.routeId}
+            <span className="shrink-0 text-sm font-bold text-primary">
+              {formatRouteNumber(track.routeId)}
             </span>
           </section>
 
-          <section className="rounded-[28px] bg-white px-5 pt-5 pb-5 shadow-2xl">
+          <section className="rounded-card-lg bg-white px-5 pt-5 pb-5 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-bold text-midnight">
                 Детали
               </h2>
               {itemsCount > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-3 py-1 text-xs font-bold text-slate-900">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-success-tint px-3 py-1 text-xs font-bold text-success">
                   <Package className="size-3.5" strokeWidth={2.5} />
                   {formatItemsCount(itemsCount)}
                 </span>
@@ -383,25 +397,25 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
             <div className="mt-5 space-y-4">
               {timeWindow ? (
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
                     <Clock className="size-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900">{timeWindow}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">Временное окно</p>
+                    <p className="text-sm font-bold text-midnight">{timeWindow}</p>
+                    <p className="mt-0.5 text-xs text-gray-400">Временное окно</p>
                   </div>
                 </div>
               ) : null}
 
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
                   <MapPin className="size-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-midnight">
                     {track.delivery.address}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-gray-400">
                     {addressDetails || 'Адрес доставки'}
                   </p>
                 </div>
@@ -409,22 +423,22 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
             </div>
 
             {track.courier ? (
-              <div className="mt-5 flex items-center gap-3 rounded-2xl bg-slate-900 px-3.5 py-3">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-bold text-white">
+              <div className="mt-5 flex items-center gap-3 rounded-card bg-midnight px-3.5 py-3">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gray-700 text-sm font-bold text-white">
                   {getCourierInitials(track.courier.title)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-white">
                     {track.courier.title || `Курьер #${track.courier.id}`}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-400">Ваш курьер</p>
+                  <p className="mt-0.5 text-xs text-gray-400">Ваш курьер</p>
                 </div>
-                <div className="flex size-9 items-center justify-center rounded-xl bg-slate-700 text-slate-300">
+                <div className="flex size-9 items-center justify-center rounded-control bg-gray-700 text-gray-300">
                   <User className="size-4" />
                 </div>
               </div>
             ) : (
-              <div className="mt-5 rounded-2xl bg-slate-100 px-3.5 py-3 text-sm text-slate-500">
+              <div className="mt-5 rounded-card bg-gray-100 px-3.5 py-3 text-sm text-gray-500">
                 Курьер ещё не назначен
               </div>
             )}

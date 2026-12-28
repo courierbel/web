@@ -4,13 +4,23 @@ import Link from 'next/link';
 
 import type { Route, Waypoint } from '@/lib/entity/route';
 import {
+  formatRouteNumber,
   formatRoutePrice,
   formatShortDateTime,
+  getCourierRewardKopecks,
   formatWaypointTimeRange,
   getPickupWaypoint,
   getRouteDeliveryWaypoints,
 } from '@/lib/entity/route';
 import { ROUTES } from '@/lib/shared/config/routes';
+import {
+  DataTable,
+  DataTableHead,
+  DataTableRow,
+  DataTableTd,
+  DataTableTh,
+  EmptyState,
+} from '@/lib/shared/ui';
 
 type CourierDeliveriesTableProps = {
   className?: string;
@@ -39,9 +49,7 @@ function WaypointTiming({ waypoint }: { waypoint: Waypoint }) {
   }
 
   return (
-    <div
-      className={`mt-1 space-y-0.5 text-xs ${visited ? 'text-green-700' : 'text-gray-500'}`}
-    >
+    <div className={`mt-1 space-y-0.5 text-xs ${visited ? 'text-success' : 'text-gray-500'}`}>
       {timeWindow ? <p>Окно: {timeWindow}</p> : null}
       {actualArrival ? <p>Прибытие: {actualArrival}</p> : null}
     </div>
@@ -52,10 +60,10 @@ function WaypointCell({ waypoint }: { waypoint: Waypoint }) {
   const visited = isWaypointVisited(waypoint);
 
   return (
-    <div className={visited ? 'text-green-700' : undefined}>
-      <p className={`flex items-start gap-1.5 ${visited ? 'font-medium' : ''}`}>
+    <div className={visited ? 'text-success' : undefined}>
+      <p className={`flex items-start gap-1.5 ${visited ? 'font-bold' : ''}`}>
         {visited ? (
-          <span aria-hidden className="mt-0.5 shrink-0 text-green-700" title="Прибыл">
+          <span aria-hidden className="mt-0.5 shrink-0 text-success" title="Прибыл">
             ✓
           </span>
         ) : null}
@@ -71,16 +79,16 @@ function CourierDeliveryTableRow({ route }: { route: Route }) {
   const deliveryWaypoints = getRouteDeliveryWaypoints(route);
 
   return (
-    <tr className="border-b border-gray-100 transition hover:bg-gray-50/80">
-      <td className="px-4 py-3 align-top text-sm font-semibold text-gray-900">
-        <Link className="hover:text-blue-600" href={ROUTES.delivery(route.id)}>
-          #{route.id}
+    <DataTableRow>
+      <DataTableTd className="align-top font-bold text-gray-900">
+        <Link className="hover:text-primary" href={ROUTES.delivery(route.id)}>
+          {formatRouteNumber(route.id)}
         </Link>
-      </td>
-      <td className="max-w-[260px] px-4 py-3 align-top text-sm text-gray-700">
+      </DataTableTd>
+      <DataTableTd className="max-w-[260px] align-top">
         {pickupWaypoint ? <WaypointCell waypoint={pickupWaypoint} /> : '—'}
-      </td>
-      <td className="max-w-[280px] px-4 py-3 align-top text-sm text-gray-700">
+      </DataTableTd>
+      <DataTableTd className="max-w-[280px] align-top">
         {deliveryWaypoints.length > 0 ? (
           <ul className="space-y-3">
             {deliveryWaypoints.map((waypoint) => (
@@ -92,51 +100,35 @@ function CourierDeliveryTableRow({ route }: { route: Route }) {
         ) : (
           '—'
         )}
-      </td>
-      <td className="px-4 py-3 align-top text-sm font-semibold whitespace-nowrap text-gray-900">
-        {formatRoutePrice(route.paymentAmount)}
-      </td>
-    </tr>
+      </DataTableTd>
+      <DataTableTd className="align-top font-bold whitespace-nowrap text-gray-900">
+        {formatRoutePrice(getCourierRewardKopecks(route))}
+      </DataTableTd>
+    </DataTableRow>
   );
 }
 
 export function CourierDeliveriesTable({
-  className = 'overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm',
+  className,
   routes,
 }: CourierDeliveriesTableProps) {
   if (routes.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/80 px-4 py-10 text-center text-sm text-gray-400">
-        Нет доставок
-      </div>
-    );
+    return <EmptyState>Нет доставок</EmptyState>;
   }
 
   return (
-    <div className={className}>
-      <table className="min-w-full text-left">
-        <thead className="sticky top-0 z-10 border-b border-gray-200 bg-gray-50">
-          <tr>
-            <th className="px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">
-              Заказ
-            </th>
-            <th className="px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">
-              Забор
-            </th>
-            <th className="px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">
-              Доставки
-            </th>
-            <th className="px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">
-              Сумма
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {routes.map((route) => (
-            <CourierDeliveryTableRow key={route.id} route={route} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable className={className ?? 'h-full min-h-0 overflow-auto'}>
+      <DataTableHead>
+        <DataTableTh>Заказ</DataTableTh>
+        <DataTableTh>Забор</DataTableTh>
+        <DataTableTh>Доставки</DataTableTh>
+        <DataTableTh>Вознаграждение</DataTableTh>
+      </DataTableHead>
+      <tbody>
+        {routes.map((route) => (
+          <CourierDeliveryTableRow key={route.id} route={route} />
+        ))}
+      </tbody>
+    </DataTable>
   );
 }

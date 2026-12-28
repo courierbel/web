@@ -10,6 +10,7 @@ import {
   useEnsureCustomers,
 } from '@/lib/entity/user';
 import type { PublicUser } from '@/lib/entity/user';
+import { CustomersMobileList } from '@/lib/widgets/customers-mobile-list';
 import { CustomersTable } from '@/lib/widgets/customers-table';
 import { CustomersToolbar } from '@/lib/widgets/customers-toolbar';
 
@@ -25,15 +26,13 @@ function matchesCustomerSearch(user: PublicUser, query: string): boolean {
   const id = String(user.id);
   const customerId = user.customer?.id != null ? String(user.customer.id) : '';
   const organization = user.customer?.legalData?.organizationName?.toLowerCase() ?? '';
-  const address = user.customer?.senderData?.address?.toLowerCase() ?? '';
 
   return (
     title.includes(normalizedQuery) ||
     phone.includes(normalizedQuery) ||
     id.includes(normalizedQuery) ||
     customerId.includes(normalizedQuery) ||
-    organization.includes(normalizedQuery) ||
-    address.includes(normalizedQuery)
+    organization.includes(normalizedQuery)
   );
 }
 
@@ -49,6 +48,8 @@ export function CustomersPage() {
     [customers?.items, search],
   );
 
+  const emptyMessage = search.trim() ? 'Ничего не найдено' : 'Клиентов нет';
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <CustomersToolbar
@@ -57,15 +58,25 @@ export function CustomersPage() {
         total={customers?.total}
       />
 
-      <div className="min-h-0 flex-1 overflow-hidden px-4 py-4 sm:px-6">
-        {status === 'loading' ? <p className="text-sm text-gray-500">Загрузка...</p> : null}
-        {status === 'failed' ? <p className="text-sm text-red-600">{error}</p> : null}
+      <div className="min-h-0 flex-1 overflow-hidden px-4 py-4 md:px-6">
+        {status === 'loading' ? <p className="text-sm text-gray-500">Загрузка…</p> : null}
+        {status === 'failed' ? <p className="text-sm text-error">{error}</p> : null}
 
         {status === 'succeeded' && customers ? (
-          <CustomersTable
-            customers={filteredCustomers}
-            emptyMessage={search.trim() ? 'Ничего не найдено' : 'Клиентов нет'}
-          />
+          <>
+            <div className="h-full md:hidden">
+              <CustomersMobileList
+                customers={filteredCustomers}
+                emptyMessage={emptyMessage}
+              />
+            </div>
+            <div className="hidden h-full md:block">
+              <CustomersTable
+                customers={filteredCustomers}
+                emptyMessage={emptyMessage}
+              />
+            </div>
+          </>
         ) : null}
       </div>
     </div>

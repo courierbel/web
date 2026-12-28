@@ -1,5 +1,12 @@
+export { createLegalDataRequest } from './create-legal-data';
+export { createSenderDataRequest } from './create-sender-data';
+export { deleteSenderDataRequest } from './delete-sender-data';
 export { fetchCourierByUserIdRequest } from './get-courier';
 export { fetchCustomerByUserIdRequest } from './get-customer';
 export { fetchCouriersRequest } from './list-couriers';
 export { fetchCustomersRequest } from './list-customers';
+export { listSenderDataRequest } from './list-sender-data';
 export { fetchMeRequest } from './me';
+export { updateCourierCompensationTypeRequest } from './update-courier-compensation-type';
+export { updateLegalDataRequest } from './update-legal-data';
+export { updateSenderDataRequest } from './update-sender-data';

@@ -25,9 +25,9 @@ function getPinClass(waypointType: PublicTrackWaypointType | null): string {
   switch (waypointType) {
     case 'PICKUP':
     case 'RETURN':
-      return 'bg-sky-500';
+      return 'bg-waypoint-pickup';
     case 'DELIVERY':
-      return 'bg-rose-500';
+      return 'bg-waypoint-delivery';
     default:
       return 'bg-gray-400';
   }
@@ -65,9 +65,9 @@ export function PublicDeliveryMap({
   if (!YANDEX_MAPS_API_KEY) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-100 text-sm text-slate-400 ${className ?? ''}`}
+        className={`flex items-center justify-center bg-gray-100 text-sm text-gray-500 ${className ?? ''}`}
       >
-        Укажите NEXT_PUBLIC_YANDEX_MAPS_API_KEY
+        Карта недоступна
       </div>
     );
   }
@@ -75,9 +75,9 @@ export function PublicDeliveryMap({
   if (!reactifiedApi) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-100 text-sm text-slate-400 ${className ?? ''}`}
+        className={`flex items-center justify-center bg-gray-100 text-sm text-gray-500 ${className ?? ''}`}
       >
-        Загрузка карты...
+        Загрузка карты…
       </div>
     );
   }
@@ -97,7 +97,7 @@ export function PublicDeliveryMap({
           >
             <div
               aria-label={waypoint.waypointType ?? 'Точка'}
-              className={`flex size-8 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-[3px] border-white text-white shadow-lg ${getPinClass(waypoint.waypointType)}`}
+              className={`flex size-8 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-2 border-white text-white shadow-lg ${getPinClass(waypoint.waypointType)}`}
             >
               <MapPin className="size-4" strokeWidth={2.5} />
             </div>
@@ -111,7 +111,7 @@ export function PublicDeliveryMap({
           >
             <div
               aria-label="Курьер"
-              className="flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-white bg-blue-500 text-white shadow-lg"
+              className="flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-lg"
             >
               <Truck className="size-4" strokeWidth={2.5} />
             </div>

@@ -7,7 +7,11 @@ import type { RouteToZone, Waypoint } from '@/lib/entity/route';
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
 import { useYmapsReactify } from '@/lib/shared/ui/yandex-map';
 
-import { getRouteMapLocation } from '../lib/get-route-map-location';
+import {
+  collectWaypointZonePaths,
+  getRouteMapLocation,
+  getZoneStrokeColor,
+} from '../lib/get-route-map-location';
 import { useCourierLocation } from '../lib/use-courier-location';
 
 type RouteMapProps = {
@@ -29,13 +33,13 @@ function getWaypointMarker(waypointType: Waypoint['waypointType']): {
     case 'RETURN':
       return {
         Icon: Warehouse,
-        className: 'bg-blue-500',
+        className: 'bg-waypoint-pickup',
         label: waypointType === 'RETURN' ? 'Возврат' : 'Забор',
       };
     case 'DELIVERY':
       return {
         Icon: Package,
-        className: 'bg-violet-500',
+        className: 'bg-waypoint-delivery',
         label: 'Доставка',
       };
     default:
@@ -55,9 +59,13 @@ export function RouteMap({
 }: RouteMapProps) {
   const reactifiedApi = useYmapsReactify();
   const courierLocation = useCourierLocation(courierId);
+  const pathSegments = useMemo(
+    () => collectWaypointZonePaths(waypoints),
+    [waypoints],
+  );
   const location = useMemo(
-    () => getRouteMapLocation(waypoints, routeToZones),
-    [waypoints, routeToZones],
+    () => getRouteMapLocation(waypoints, routeToZones, pathSegments),
+    [waypoints, routeToZones, pathSegments],
   );
 
   if (!YANDEX_MAPS_API_KEY) {
@@ -65,7 +73,7 @@ export function RouteMap({
       <div
         className={`flex items-center justify-center bg-gray-50 text-sm text-gray-400 ${className ?? ''}`}
       >
-        Укажите NEXT_PUBLIC_YANDEX_MAPS_API_KEY
+        Карта недоступна
       </div>
     );
   }
@@ -80,14 +88,36 @@ export function RouteMap({
     );
   }
 
-  const { YMap, YMapDefaultFeaturesLayer, YMapDefaultSchemeLayer, YMapMarker } =
-    reactifiedApi;
+  const {
+    YMap,
+    YMapDefaultFeaturesLayer,
+    YMapDefaultSchemeLayer,
+    YMapFeature,
+    YMapMarker,
+  } = reactifiedApi;
 
   return (
     <div className={className}>
       <YMap location={location}>
         <YMapDefaultSchemeLayer />
         <YMapDefaultFeaturesLayer />
+        {pathSegments.map((segment, index) => (
+          <YMapFeature
+            key={`path-${index}-${segment.zoneName}`}
+            geometry={{
+              type: 'LineString',
+              coordinates: segment.path,
+            }}
+            style={{
+              stroke: [
+                {
+                  color: getZoneStrokeColor(segment.zoneName),
+                  width: 4,
+                },
+              ],
+            }}
+          />
+        ))}
         {waypoints.map((waypoint) => {
           const { Icon, className: markerClassName, label } = getWaypointMarker(
             waypoint.waypointType,
@@ -115,7 +145,7 @@ export function RouteMap({
           >
             <div
               aria-label="Курьер"
-              className="flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white shadow"
+              className="flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-success text-white shadow"
               title="Курьер"
             >
               <Truck className="size-4" strokeWidth={2.25} />

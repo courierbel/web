@@ -17,9 +17,9 @@ type TrackingCouriersPanelProps = {
 };
 
 const GROUP_DOT_CLASS: Record<TrackingCourierGroupId, string> = {
-  free: 'bg-emerald-500',
-  inTransit: 'bg-blue-500',
-  onBreak: 'bg-amber-500',
+  free: 'bg-success',
+  inTransit: 'bg-primary',
+  onBreak: 'bg-warning',
 };
 
 function getCourierName(user: PublicUser): string {
@@ -35,10 +35,10 @@ export function TrackingCouriersPanel({
 
   return (
     <aside
-      className={`flex min-h-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white ${className ?? ''}`}
+      className={`flex min-h-0 flex-col overflow-hidden rounded-card border border-gray-200 bg-white ${className ?? ''}`}
     >
       <div className="shrink-0 border-b border-gray-100 px-4 py-3">
-        <h2 className="text-sm font-semibold text-gray-900">Курьеры</h2>
+        <h2 className="text-sm font-bold text-gray-900">Курьеры</h2>
       </div>
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3">
@@ -49,7 +49,7 @@ export function TrackingCouriersPanel({
                 aria-hidden
                 className={`size-2 rounded-full ${GROUP_DOT_CLASS[group.id]}`}
               />
-              <h3 className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+              <h3 className="text-xs font-bold tracking-wide text-gray-500 uppercase">
                 {group.title}
               </h3>
               <span className="text-xs text-gray-400">{group.couriers.length}</span>
@@ -68,22 +68,22 @@ export function TrackingCouriersPanel({
                   return (
                     <li
                       key={user.id}
-                      className={`rounded-lg border px-3 py-2.5 ${
+                      className={`rounded-control border px-3 py-2.5 ${
                         showLocationStatus && !isTracked
-                          ? 'border-rose-200 bg-rose-50'
+                          ? 'border-error/30 bg-error-tint'
                           : 'border-gray-100 bg-gray-50'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="truncate text-sm font-medium text-gray-900">
+                        <p className="truncate text-sm font-bold text-gray-900">
                           {getCourierName(user)}
                         </p>
                         {showLocationStatus ? (
                           <span
-                            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                            className={`shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-bold ${
                               isTracked
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : 'bg-rose-500 text-white'
+                                ? 'bg-success-tint text-success'
+                                : 'bg-error text-white'
                             }`}
                           >
                             {isTracked ? 'GPS' : 'нет GPS'}
@@ -94,7 +94,7 @@ export function TrackingCouriersPanel({
                         {formatPhone(user.phone)}
                       </p>
                       {group.id === 'inTransit' && inProgressCount > 0 ? (
-                        <p className="mt-1 text-xs text-blue-600">
+                        <p className="mt-1 text-xs text-primary">
                           доставок: {inProgressCount}
                         </p>
                       ) : null}

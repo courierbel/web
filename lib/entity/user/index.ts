@@ -1,9 +1,16 @@
 export {
+  createLegalDataRequest,
+  createSenderDataRequest,
+  deleteSenderDataRequest,
   fetchCourierByUserIdRequest,
   fetchCouriersRequest,
   fetchCustomerByUserIdRequest,
   fetchCustomersRequest,
   fetchMeRequest,
+  listSenderDataRequest,
+  updateCourierCompensationTypeRequest,
+  updateLegalDataRequest,
+  updateSenderDataRequest,
 } from './api';
 export {
   selectCourierDetailError,
@@ -25,6 +32,8 @@ export {
   clearCurrentCustomer,
   clearCustomers,
   clearProfile,
+  setCourierPresence,
+  setCurrentCustomerBalance,
   setProfile,
   userReducer,
   userSlice,
@@ -37,16 +46,28 @@ export {
   fetchProfile,
 } from './model/thunks';
 export { findCustomerById, formatCustomerLabel } from './lib/customer-labels';
+export {
+  getCourierCompensationLabel,
+  getCourierShiftBadgeClass,
+  getCourierShiftBadgeTone,
+  getCourierShiftLabel,
+  getCourierVehicleBadgeClass,
+  getCourierVehicleBadgeTone,
+  getCourierVehicleLabel,
+} from './lib/courier-labels';
 export { useEnsureCouriers } from './lib/use-ensure-couriers';
 export { useEnsureCustomers } from './lib/use-ensure-customers';
 export type {
+  CourierCompensationType,
   CourierPresence,
   CourierProfile,
   CourierShiftStatus,
   CourierViehicleType,
   CustomerLegalData,
+  CustomerLegalDataInput,
   CustomerProfile,
   CustomerSenderData,
+  CustomerSenderDataInput,
   ListUsersParams,
   PaginatedUsers,
   PublicUser,

@@ -27,8 +27,8 @@ export function formatShortDateTime(value: string | null | undefined): string | 
   });
 }
 
-export function getRoutePaymentLegs(route: Route) {
-  return Object.values(route.paymentComponents?.legs ?? {});
+export function getRoutePaymentWindows(route: Route) {
+  return Object.values(route.paymentComponents?.windows ?? {});
 }
 
 export function formatWindowHint(windowMinutes: number | null | undefined): string {
@@ -40,37 +40,28 @@ export function formatWindowHint(windowMinutes: number | null | undefined): stri
 }
 
 export function getRouteWindowPriceKopecks(route: Route): number | null {
-  const legs = getRoutePaymentLegs(route);
+  const windows = getRoutePaymentWindows(route);
 
-  if (legs.length === 0) {
+  if (windows.length === 0) {
     return null;
   }
 
-  return legs.reduce((sum, leg) => sum + leg.windowPrice, 0);
+  return windows.reduce((sum, window) => sum + window.windowPrice, 0);
 }
 
 export function getRouteOutsideKm(route: Route): number | null {
-  const legs = getRoutePaymentLegs(route);
-
-  if (legs.length === 0) {
-    return null;
-  }
-
-  const outsideKm = legs.reduce((sum, leg) => sum + leg.outsideKm, 0);
+  const outsideKm = route.paymentComponents?.distance.outsideKm ?? 0;
   return outsideKm > 0 ? outsideKm : null;
 }
 
 export function getRouteOutsidePriceKopecks(route: Route): number | null {
-  const legs = getRoutePaymentLegs(route);
-
-  if (legs.length === 0) {
+  const distance = route.paymentComponents?.distance;
+  if (!distance) {
     return null;
   }
 
-  return legs.reduce(
-    (sum, leg) => sum + leg.outsideKmPrice + leg.outsideExitFee,
-    0,
-  );
+  const total = distance.outsideKmPrice + distance.outsideExitFee;
+  return total > 0 ? total : null;
 }
 
 export function getRouteDistanceMeters(route: Route): number | null {
@@ -78,17 +69,8 @@ export function getRouteDistanceMeters(route: Route): number | null {
     return route.routeToZones.reduce((sum, zone) => sum + zone.distance, 0);
   }
 
-  const legs = getRoutePaymentLegs(route);
-
-  if (legs.length > 0) {
-    const outsideMeters = legs.reduce((sum, leg) => sum + leg.outsideMeters, 0);
-
-    if (outsideMeters > 0) {
-      return outsideMeters;
-    }
-  }
-
-  return null;
+  const outsideMeters = route.paymentComponents?.distance.outsideMeters ?? 0;
+  return outsideMeters > 0 ? outsideMeters : null;
 }
 
 export function formatRouteDistance(route: Route): string | null {
@@ -156,9 +138,9 @@ export function getWaypointTypeLabel(type: Waypoint['waypointType']): string {
 export function getWaypointTypeLabelClass(type: Waypoint['waypointType']): string {
   switch (type) {
     case 'PICKUP':
-      return 'text-blue-600';
+      return 'text-waypoint-pickup';
     case 'DELIVERY':
-      return 'text-violet-600';
+      return 'text-waypoint-delivery';
     case 'RETURN':
       return 'text-gray-500';
     default:
@@ -169,9 +151,9 @@ export function getWaypointTypeLabelClass(type: Waypoint['waypointType']): strin
 export function getWaypointTimelineDotClass(type: Waypoint['waypointType']): string {
   switch (type) {
     case 'PICKUP':
-      return 'bg-blue-500';
+      return 'bg-waypoint-pickup';
     case 'DELIVERY':
-      return 'bg-violet-500';
+      return 'bg-waypoint-delivery';
     case 'RETURN':
       return 'bg-gray-400';
     default:
@@ -279,6 +261,14 @@ export function formatRoutePrice(amountInKopecks: number): string {
   return `${formatRoutePriceAmount(amountInKopecks)} BYN`;
 }
 
+export function getCourierRewardKopecks(route: Route): number {
+  return route.courierRewardAmount ?? 0;
+}
+
+export function sumCourierRewardKopecks(routes: Route[]): number {
+  return routes.reduce((sum, route) => sum + getCourierRewardKopecks(route), 0);
+}
+
 export function getRouteCourierLabel(route: Route): string {
   if (!route.courierId) {
     return 'Не назначен';
@@ -287,6 +277,16 @@ export function getRouteCourierLabel(route: Route): string {
   return route.courier?.title ?? `Курьер #${route.courierId}`;
 }
 
-export function getRouteCustomerLabel(route: Route): string | null {
-  return route.customer?.legalData?.organizationName ?? route.customer?.title ?? null;
+export function getRouteCustomerLabel(route: Route): string {
+  const customer = route.customer;
+  if (!customer) {
+    return `Заказчик #${route.customerId}`;
+  }
+
+  return (
+    customer.title?.trim() ||
+    customer.legalData?.organizationName?.trim() ||
+    customer.legalData?.responsiblePerson?.trim() ||
+    `Заказчик #${customer.id}`
+  );
 }

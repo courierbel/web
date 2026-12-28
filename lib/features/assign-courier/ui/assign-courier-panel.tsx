@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react';
 import { Phone, User, UserPlus, UserRound } from 'lucide-react';
 
-import { useAppSelector } from '@/lib/app/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
+import { assignCourier } from '@/lib/entity/route';
 import {
   selectCouriers,
   selectCouriersError,
   selectCouriersStatus,
   useEnsureCouriers,
 } from '@/lib/entity/user';
+import { Button, IconButton } from '@/lib/shared/ui/button';
+import { SectionCard } from '@/lib/shared/ui/card';
 
 import { getCourierBadges } from '../lib/courier-badges';
 import { findCourierById, getCourierDisplayName } from '../lib/find-courier';
@@ -17,22 +20,20 @@ import { AssignCourierModal } from './assign-courier-modal';
 import { CourierStatusBadges } from './courier-status-badges';
 
 type AssignCourierPanelProps = {
+  routeId: number;
   courierId: number | null;
 };
 
-const phoneButtonClassName =
-  'flex size-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-300';
-
-const actionButtonClassName =
-  'inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900';
-
-export function AssignCourierPanel({ courierId }: AssignCourierPanelProps) {
+export function AssignCourierPanel({ routeId, courierId }: AssignCourierPanelProps) {
   useEnsureCouriers();
+  const dispatch = useAppDispatch();
   const couriers = useAppSelector(selectCouriers);
   const couriersStatus = useAppSelector(selectCouriersStatus);
   const couriersError = useAppSelector(selectCouriersError);
   const [selectedCourierId, setSelectedCourierId] = useState<number | null>(courierId);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedCourierId(courierId);
@@ -44,23 +45,37 @@ export function AssignCourierPanel({ courierId }: AssignCourierPanelProps) {
   const badges = getCourierBadges(selectedCourier);
   const isAssigned = selectedCourierId != null && displayName != null;
 
-  const handleConfirm = (nextCourierId: number | null) => {
-    setSelectedCourierId(nextCourierId);
-    setIsModalOpen(false);
+  const handleConfirm = async (nextCourierId: number) => {
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const route = await dispatch(
+        assignCourier({ routeId, courierId: nextCourierId }),
+      ).unwrap();
+      setSelectedCourierId(route.courierId);
+      setIsModalOpen(false);
+    } catch (error) {
+      setSubmitError(
+        typeof error === 'string' ? error : 'Не удалось назначить курьера',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <>
-      <section className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      <SectionCard bodyClassName="p-3">
         {isAssigned ? (
           <div className="flex items-center gap-3 px-2.5 py-2">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
               <User className="size-4" />
             </div>
 
             <div className="min-w-0 flex-1">
               <p
-                className="truncate text-sm font-semibold text-gray-900"
+                className="truncate text-sm font-bold text-gray-900"
                 title={displayName ?? undefined}
               >
                 {displayName}
@@ -70,18 +85,19 @@ export function AssignCourierPanel({ courierId }: AssignCourierPanelProps) {
                   <CourierStatusBadges badges={badges} />
                 </div>
               ) : (
-                <p className="mt-1 text-[11px] text-gray-500">Статус и транспорт не указаны</p>
+                <p className="mt-1 text-2xs text-gray-500">Статус и транспорт не указаны</p>
               )}
             </div>
 
-            <button
-              aria-label="Позвонить курьеру"
-              className={`${phoneButtonClassName} shrink-0 bg-white`}
-              disabled={!selectedCourier?.phone}
-              type="button"
-            >
-              <Phone className="size-3.5" />
-            </button>
+            {selectedCourier?.phone ? (
+              <IconButton
+                aria-label="Позвонить курьеру"
+                href={`tel:${selectedCourier.phone}`}
+                size="sm"
+              >
+                <Phone className="size-3.5" />
+              </IconButton>
+            ) : null}
           </div>
         ) : (
           <div className="flex items-start gap-3 px-2.5 py-2">
@@ -90,7 +106,7 @@ export function AssignCourierPanel({ courierId }: AssignCourierPanelProps) {
             </div>
 
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="text-sm font-semibold text-gray-900">Курьер не назначен</p>
+              <p className="text-sm font-bold text-gray-900">Курьер не назначен</p>
               <p className="mt-0.5 text-xs leading-snug text-gray-500">
                 Назначьте курьера, чтобы передать ему доставку
               </p>
@@ -99,12 +115,12 @@ export function AssignCourierPanel({ courierId }: AssignCourierPanelProps) {
         )}
 
         <div className="mt-2 border-t border-gray-100 pt-2">
-          <button className={actionButtonClassName} onClick={() => setIsModalOpen(true)} type="button">
+          <Button onClick={() => setIsModalOpen(true)} size="sm" variant="ghost">
             <UserPlus className="size-3.5" />
             {isAssigned ? 'Переназначить' : 'Назначить курьера'}
-          </button>
+          </Button>
         </div>
-      </section>
+      </SectionCard>
 
       <AssignCourierModal
         couriers={courierItems}
@@ -112,8 +128,16 @@ export function AssignCourierPanel({ courierId }: AssignCourierPanelProps) {
         couriersStatus={couriersStatus}
         currentCourierId={selectedCourierId}
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isSubmitting={isSubmitting}
+        onClose={() => {
+          if (isSubmitting) {
+            return;
+          }
+          setSubmitError(null);
+          setIsModalOpen(false);
+        }}
         onConfirm={handleConfirm}
+        submitError={submitError}
       />
     </>
   );

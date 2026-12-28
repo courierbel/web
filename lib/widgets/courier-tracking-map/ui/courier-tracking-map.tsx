@@ -34,13 +34,13 @@ function getWaypointMarker(waypointType: WaypointType | null): {
     case 'RETURN':
       return {
         Icon: Warehouse,
-        className: 'bg-blue-500',
+        className: 'bg-waypoint-pickup',
         label: waypointType === 'RETURN' ? 'Возврат' : 'Забор',
       };
     case 'DELIVERY':
       return {
         Icon: Package,
-        className: 'bg-violet-500',
+        className: 'bg-waypoint-delivery',
         label: 'Доставка',
       };
     default:
@@ -151,7 +151,7 @@ export function CourierTrackingMap({
                 >
                   <Icon className="size-3.5" strokeWidth={2.25} />
                   {hasMultiple ? (
-                    <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-gray-900 text-[9px] font-semibold text-white">
+                    <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-gray-900 text-2xs font-bold text-white">
                       {point.deliveries.length}
                     </span>
                   ) : null}
@@ -172,7 +172,7 @@ export function CourierTrackingMap({
             >
               <div
                 aria-label={label}
-                className="flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white shadow"
+                className="flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-success text-white shadow"
                 title={label}
               >
                 <Truck className="size-4" strokeWidth={2.25} />

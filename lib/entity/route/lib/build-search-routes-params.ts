@@ -37,6 +37,8 @@ export function buildSearchRoutesParams(
   appendDateParam(params, 'deliveryArrivalStartTo', query.deliveryArrivalStartTo);
   appendDateParam(params, 'pickupArrivalStartFrom', query.pickupArrivalStartFrom);
   appendDateParam(params, 'pickupArrivalStartTo', query.pickupArrivalStartTo);
+  appendDateParam(params, 'courierShiftStartFrom', query.courierShiftStartFrom);
+  appendDateParam(params, 'courierShiftStartTo', query.courierShiftStartTo);
 
   return params;
 }

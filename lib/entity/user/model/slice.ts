@@ -7,7 +7,21 @@ import {
   fetchCustomers,
   fetchProfile,
 } from './thunks';
-import type { UserListsState, UserProfile } from './types';
+import type {
+  CourierPresence,
+  CourierShiftStatus,
+  CourierViehicleType,
+  UserListsState,
+  UserProfile,
+} from './types';
+
+type CourierPresencePatch = {
+  shiftStatus: CourierShiftStatus;
+  vehicleType: CourierViehicleType;
+  lastSeenAt: string | null;
+  id?: number;
+  courierId?: number;
+};
 
 const initialState: UserListsState & { profile: UserProfile | null } = {
   profile: null,
@@ -54,6 +68,27 @@ export const userSlice = createSlice({
       state.currentCustomer = null;
       state.customerDetailStatus = 'idle';
       state.customerDetailError = null;
+    },
+    setCurrentCustomerBalance(state, action: PayloadAction<number>) {
+      if (state.currentCustomer) {
+        state.currentCustomer.balance = action.payload;
+      }
+    },
+    setCourierPresence(state, action: PayloadAction<CourierPresencePatch>) {
+      if (state.profile?.role !== 'COURIER') {
+        return;
+      }
+
+      const current = state.profile.courier.courierPresence;
+      const next: CourierPresence = {
+        id: action.payload.id ?? current.id,
+        shiftStatus: action.payload.shiftStatus,
+        vehicleType: action.payload.vehicleType,
+        lastSeenAt: action.payload.lastSeenAt,
+        courierId: action.payload.courierId ?? current.courierId,
+      };
+
+      state.profile.courier.courierPresence = next;
     },
   },
   extraReducers: (builder) => {
@@ -125,5 +160,7 @@ export const {
   clearCustomers,
   clearCurrentCourier,
   clearCurrentCustomer,
+  setCurrentCustomerBalance,
+  setCourierPresence,
 } = userSlice.actions;
 export const userReducer = userSlice.reducer;

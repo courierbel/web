@@ -51,7 +51,7 @@ export function MapPointTooltip({
     >
       {showList ? (
         <div className="space-y-1">
-          <p className="px-1 text-[11px] font-medium tracking-wide text-gray-400 uppercase">
+          <p className="px-1 text-2xs font-bold tracking-wide text-gray-400 uppercase">
             Доставки · {deliveries.length}
           </p>
           <ul className="max-h-40 space-y-0.5 overflow-y-auto">
@@ -59,14 +59,14 @@ export function MapPointTooltip({
               <li key={delivery.routeId}>
                 <div className="flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1.5 text-xs hover:bg-gray-50">
                   <Link
-                    className="shrink-0 font-medium text-blue-600 transition hover:text-blue-700 hover:underline"
+                    className="shrink-0 font-bold text-primary transition hover:underline"
                     href={ROUTES.delivery(delivery.routeId)}
                     onClick={(event) => event.stopPropagation()}
                   >
                     #{delivery.routeId}
                   </Link>
                   <button
-                    className="min-w-0 flex-1 truncate text-right text-gray-500 transition hover:text-gray-800"
+                    className="min-w-0 flex-1 truncate text-right text-gray-500 transition hover:text-gray-900"
                     onClick={() => onSelectDelivery(delivery.routeId)}
                     type="button"
                   >
@@ -81,7 +81,7 @@ export function MapPointTooltip({
         <div className="space-y-2">
           {deliveries.length > 1 ? (
             <button
-              className="inline-flex items-center gap-0.5 text-[11px] font-medium text-gray-500 transition hover:text-gray-800"
+              className="inline-flex items-center gap-0.5 text-2xs font-bold text-gray-500 transition hover:text-gray-900"
               onClick={() => onSelectDelivery(null)}
               type="button"
             >
@@ -91,7 +91,7 @@ export function MapPointTooltip({
           ) : null}
           <div>
             <Link
-              className="text-xs font-semibold text-blue-600 transition hover:text-blue-700 hover:underline"
+              className="text-xs font-bold text-primary transition hover:underline"
               href={ROUTES.delivery(detailDelivery.routeId)}
               onClick={(event) => event.stopPropagation()}
             >

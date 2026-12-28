@@ -13,4 +13,5 @@ export {
   useDeliveriesToolbarFiltersUrl,
 } from './lib/deliveries-filters-url';
 export { useDeliveriesViewMode, type DeliveriesViewMode } from './lib/deliveries-view-mode';
+export { DeliveriesDateFilters } from './ui/deliveries-date-filters';
 export { DeliveriesToolbar } from './ui/deliveries-toolbar';

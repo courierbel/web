@@ -4,6 +4,7 @@ export type UserProfileBase = {
   id: number;
   phone: string;
   role: UserRole;
+  balance: number;
 };
 
 export type UserProfile =
@@ -24,13 +25,15 @@ export type UserProfile =
 
 export type CourierShiftStatus = 'OFFLINE' | 'ONLINE' | 'BREAK';
 export type CourierViehicleType = 'CAR' | 'BIKE' | 'FOOT';
+export type CourierCompensationType = 'PERCENT' | 'SALARY';
 
 export type CourierPresence = {
   id: number;
   shiftStatus: CourierShiftStatus;
   vehicleType: CourierViehicleType;
   lastSeenAt: string | null;
-  courierId: number;
+  /** Присутствует в admin/list ответах; в `/users/me` обычно отсутствует. */
+  courierId?: number;
 };
 
 type CourierShift = {
@@ -42,13 +45,17 @@ type CourierShift = {
 export type CourierProfile = {
   id: number;
   title: string;
+  compensationType?: CourierCompensationType;
   courierPresence: CourierPresence;
   lastShift: CourierShift | null;
   inProgressRouteIds: number[];
 };
 
+/** Saved sender address from `GET /customer/me/sender-data`. */
 export type CustomerSenderData = {
   id: number;
+  displayName: string | null;
+  isDefault: boolean;
   address: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -57,6 +64,18 @@ export type CustomerSenderData = {
   floor: string | null;
   flat: string | null;
   customerId: number;
+};
+
+export type CustomerSenderDataInput = {
+  displayName?: string | null;
+  isDefault?: boolean;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  phone?: string | null;
+  entrance?: string | null;
+  floor?: string | null;
+  flat?: string | null;
 };
 
 export type CustomerLegalData = {
@@ -77,17 +96,33 @@ export type CustomerLegalData = {
   customerId: number;
 };
 
+export type CustomerLegalDataInput = {
+  organizationName?: string;
+  unp?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  postcode?: string;
+  responsiblePerson?: string;
+  basedOn?: string;
+  currentAccount?: string;
+  bankName?: string;
+  bankBin?: string;
+  bankAddress?: string;
+  bankPostcode?: string;
+};
+
 export type CustomerProfile = {
   id: number;
   title: string;
-  senderData?: CustomerSenderData;
-  legalData?: CustomerLegalData;
+  legalData?: CustomerLegalData | null;
 };
 
 export type PublicUser = {
   id: number;
   phone: string;
   role: UserRole;
+  balance: number;
   createdAt?: string;
   updatedAt?: string;
   courier?: CourierProfile;

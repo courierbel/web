@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { ChevronDown, Layers } from 'lucide-react';
 
@@ -22,6 +22,7 @@ import {
   type CourierLabelById,
 } from '@/lib/widgets/courier-tracking-map';
 import { TrackingCouriersPanel } from '@/lib/widgets/tracking-couriers-panel';
+import { Dropdown, FilterButton, PageToolbar } from '@/lib/shared/ui';
 
 const POLL_INTERVAL_MS = 4_000;
 
@@ -64,30 +65,6 @@ function getErrorMessage(error: unknown): string {
   return 'Не удалось загрузить позиции курьеров';
 }
 
-function useCloseOnOutsideClick(isOpen: boolean, onClose: () => void) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        onClose();
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-    };
-  }, [isOpen, onClose]);
-
-  return containerRef;
-}
-
 function isAvailableDelivery(route: Route): boolean {
   return getRouteKanbanColumn(route) === 'waiting';
 }
@@ -108,14 +85,10 @@ export function TrackingPage() {
   );
   const [error, setError] = useState<string | null>(null);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  const hasLoadedOnceRef = useRef(false);
   const [markerVisibility, setMarkerVisibility] = useState<MarkerVisibility>(
     DEFAULT_MARKER_VISIBILITY,
   );
   const [isLayersOpen, setIsLayersOpen] = useState(false);
-  const layersRef = useCloseOnOutsideClick(isLayersOpen, () => {
-    setIsLayersOpen(false);
-  });
 
   useEffect(() => {
     dispatch(fetchAdminRoutes({ page: 1, limit: 100 }));
@@ -124,9 +97,10 @@ export function TrackingPage() {
   useEffect(() => {
     let cancelled = false;
     let timeoutId: number | undefined;
+    let hasLoaded = false;
 
     const poll = async () => {
-      if (!hasLoadedOnceRef.current) {
+      if (!hasLoaded) {
         setStatus('loading');
       }
 
@@ -140,7 +114,7 @@ export function TrackingPage() {
         setLocations(nextLocations);
         setError(null);
         setStatus('succeeded');
-        hasLoadedOnceRef.current = true;
+        hasLoaded = true;
         setHasLoadedOnce(true);
       } catch (pollError) {
         if (cancelled) {
@@ -217,68 +191,70 @@ export function TrackingPage() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <section className="border-b border-gray-200 bg-white px-4 py-2.5 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <h1 className="mr-1 text-lg font-bold text-gray-900">Карта</h1>
-
-          <div ref={layersRef} className="relative">
-            <button
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 ${
-                hasHiddenMarkers ? 'border-blue-200 bg-blue-50 text-blue-700' : ''
-              }`}
-              onClick={() => setIsLayersOpen((value) => !value)}
-              type="button"
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto md:overflow-hidden">
+      <PageToolbar
+        title="Карта"
+        search={
+          <>
+            <Dropdown
+              open={isLayersOpen}
+              onClose={() => {
+                setIsLayersOpen(false);
+              }}
+              panelClassName="min-w-[240px]"
+              trigger={
+                <FilterButton
+                  active={hasHiddenMarkers}
+                  aria-expanded={isLayersOpen}
+                  onClick={() => setIsLayersOpen((value) => !value)}
+                >
+                  <Layers className="size-3.5 text-current" />
+                  Слои
+                  <ChevronDown className="size-3.5 text-gray-400" />
+                </FilterButton>
+              }
             >
-              <Layers className="size-3.5 text-current" />
-              Слои
-              <ChevronDown className="size-3.5 text-gray-400" />
-            </button>
-
-            {isLayersOpen ? (
-              <div className="absolute top-[calc(100%+4px)] left-0 z-20 min-w-[240px] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
-                <div className="space-y-1 p-2">
-                  {MARKER_OPTIONS.map((option) => (
-                    <label
-                      key={option.key}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 transition hover:bg-gray-50"
-                    >
-                      <input
-                        checked={markerVisibility[option.key]}
-                        className="size-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500/30"
-                        onChange={() => {
-                          setMarkerVisibility((current) => ({
-                            ...current,
-                            [option.key]: !current[option.key],
-                          }));
-                        }}
-                        type="checkbox"
-                      />
-                      {option.label}
-                    </label>
-                  ))}
-                </div>
+              <div className="space-y-1 p-2">
+                {MARKER_OPTIONS.map((option) => (
+                  <label
+                    key={option.key}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-sm text-gray-700 transition hover:bg-gray-50"
+                  >
+                    <input
+                      checked={markerVisibility[option.key]}
+                      className="size-4 rounded border-gray-300 text-primary focus:ring-primary/30"
+                      onChange={() => {
+                        setMarkerVisibility((current) => ({
+                          ...current,
+                          [option.key]: !current[option.key],
+                        }));
+                      }}
+                      type="checkbox"
+                    />
+                    {option.label}
+                  </label>
+                ))}
               </div>
+            </Dropdown>
+
+            {status === 'failed' && error ? (
+              <p className="ml-auto text-sm text-error">{error}</p>
             ) : null}
-          </div>
+            {status === 'loading' && !hasLoadedOnce ? (
+              <p className="ml-auto text-sm text-gray-500">Загрузка…</p>
+            ) : null}
+          </>
+        }
+      />
 
-          {status === 'failed' && error ? (
-            <p className="ml-auto text-sm text-red-600">{error}</p>
-          ) : null}
-          {status === 'loading' && !hasLoadedOnce ? (
-            <p className="ml-auto text-sm text-gray-500">Загрузка...</p>
-          ) : null}
-        </div>
-      </section>
-
-      <div className="grid min-h-0 flex-1 gap-4 p-4 sm:p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 gap-4 p-4 md:overflow-hidden md:p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <TrackingCouriersPanel
           className="min-h-[240px] lg:min-h-0"
           couriers={couriers?.items ?? []}
           trackedCourierIds={trackedCourierIds}
         />
         <CourierTrackingMap
-          className="h-full min-h-[320px] overflow-hidden rounded-xl border border-gray-200 bg-white"
+          className="h-full min-h-[320px] overflow-hidden rounded-card border border-gray-200 bg-white"
           labelsByCourierId={labelsByCourierId}
           locations={visibleLocations}
           routes={visibleRoutes}

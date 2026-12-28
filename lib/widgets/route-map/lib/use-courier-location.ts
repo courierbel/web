@@ -37,7 +37,7 @@ export function useCourierLocation(courierId: number | null | undefined) {
       }
     };
 
-    void poll();
+    // void poll();
 
     return () => {
       cancelled = true;

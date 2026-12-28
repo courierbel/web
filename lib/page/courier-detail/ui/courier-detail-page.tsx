@@ -1,13 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clock, Truck } from 'lucide-react';
+import { Clock } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
 import {
-  fetchCourierInProgressRoutesRequest,
+  fetchAdminCourierInProgressRoutesRequest,
   formatShortDateTime,
   type Route,
 } from '@/lib/entity/route';
@@ -19,33 +18,20 @@ import {
   selectCurrentCourier,
 } from '@/lib/entity/user';
 import {
-  getCourierShiftBadgeClass,
+  getCourierCompensationLabel,
+  getCourierShiftBadgeTone,
   getCourierShiftLabel,
   getCourierVehicleLabel,
 } from '@/lib/entity/user/lib/courier-labels';
+import { ChangeCourierCompensationType } from '@/lib/features/change-courier-compensation-type';
 import { ROUTES } from '@/lib/shared/config/routes';
 import { formatPhone } from '@/lib/shared/lib/format-phone';
-import { MissingValue, OptionalValue } from '@/lib/shared/ui/MissingValue';
+import { Badge } from '@/lib/shared/ui/badge';
+import { InfoRow, SectionCard, SectionTitle } from '@/lib/shared/ui/card';
+import { DetailPageHeader, PageContainer } from '@/lib/shared/ui/layout';
+import { MissingValue } from '@/lib/shared/ui/MissingValue';
+import { PageState } from '@/lib/shared/ui/state';
 import { CourierDeliveriesTable } from '@/lib/widgets/courier-deliveries-table';
-
-function InfoField({
-  label,
-  missingNote,
-  value,
-}: {
-  label: string;
-  missingNote: string;
-  value: string | null | undefined;
-}) {
-  return (
-    <div>
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-        <OptionalValue missingNote={missingNote} value={value} />
-      </p>
-    </div>
-  );
-}
 
 export function CourierDetailPage() {
   const params = useParams<{ id: string }>();
@@ -84,7 +70,7 @@ export function CourierDetailPage() {
     setRoutesStatus('loading');
     setRoutesError(null);
 
-    void fetchCourierInProgressRoutesRequest(courierId)
+    void fetchAdminCourierInProgressRoutesRequest(courierId)
       .then((nextRoutes) => {
         if (!cancelled) {
           setRoutes(nextRoutes);
@@ -110,34 +96,31 @@ export function CourierDetailPage() {
 
   if (!Number.isFinite(userId)) {
     return (
-      <div className="px-4 py-6 sm:px-6">
-        <p className="text-sm text-red-600">Некорректный id курьера</p>
-        <button
-          className="mt-3 text-sm text-blue-600 hover:underline"
-          onClick={() => router.replace(ROUTES.couriers)}
-          type="button"
-        >
-          К списку курьеров
-        </button>
-      </div>
+      <PageState
+        className="md:px-6"
+        onRetry={() => router.replace(ROUTES.couriers)}
+        retryLabel="К списку курьеров"
+        tone="error"
+      >
+        Некорректный id курьера
+      </PageState>
     );
   }
 
   if (status === 'loading' || status === 'idle') {
-    return <p className="px-4 py-6 text-sm text-gray-500 sm:px-6">Загрузка...</p>;
+    return <PageState className="md:px-6">Загрузка…</PageState>;
   }
 
   if (status === 'failed' || !user?.courier) {
     return (
-      <div className="px-4 py-6 sm:px-6">
-        <p className="text-sm text-red-600">{error ?? 'Курьер не найден'}</p>
-        <Link
-          className="mt-3 inline-block text-sm text-blue-600 hover:underline"
-          href={ROUTES.couriers}
-        >
-          К списку курьеров
-        </Link>
-      </div>
+      <PageState
+        className="md:px-6"
+        onRetry={() => router.replace(ROUTES.couriers)}
+        retryLabel="К списку курьеров"
+        tone="error"
+      >
+        {error ?? 'Курьер не найден'}
+      </PageState>
     );
   }
 
@@ -147,133 +130,133 @@ export function CourierDetailPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <header className="shrink-0 border-b border-gray-200 bg-white px-4 py-2.5 sm:px-6">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition hover:bg-gray-50 hover:text-gray-700"
-            href={ROUTES.couriers}
-          >
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <h1 className="truncate text-lg font-bold text-gray-900">
-              {courier.title || `Курьер #${courier.id}`}
-            </h1>
-            {presence ? (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${getCourierShiftBadgeClass(presence.shiftStatus)}`}
-              >
-                <Truck className="size-3.5" />
-                {getCourierShiftLabel(presence.shiftStatus)}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </header>
+      <DetailPageHeader
+        backHref={ROUTES.couriers}
+        badge={
+          presence ? (
+            <Badge tone={getCourierShiftBadgeTone(presence.shiftStatus)}>
+              {getCourierShiftLabel(presence.shiftStatus)}
+            </Badge>
+          ) : null
+        }
+        title={courier.title || `Курьер #${courier.id}`}
+      />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-            <h2 className="mb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">
-              Профиль
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <InfoField label="User ID" missingNote="нет id" value={`#${user.id}`} />
-              <InfoField label="Courier ID" missingNote="нет id" value={`#${courier.id}`} />
-              <InfoField
-                label="Телефон"
-                missingNote="нет телефона"
-                value={formatPhone(user.phone)}
-              />
-              <InfoField label="Имя" missingNote="нет имени" value={courier.title} />
-              <InfoField
-                label="Создан"
-                missingNote="нет даты"
-                value={formatShortDateTime(user.createdAt)}
-              />
-              <InfoField
-                label="Обновлён"
-                missingNote="нет даты"
-                value={formatShortDateTime(user.updatedAt)}
-              />
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-            <h2 className="mb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">
-              Смена и транспорт
-            </h2>
-            {presence ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <InfoField
-                  label="Статус"
-                  missingNote="нет статуса"
-                  value={getCourierShiftLabel(presence.shiftStatus)}
-                />
-                <InfoField
-                  label="Транспорт"
-                  missingNote="нет транспорта"
-                  value={getCourierVehicleLabel(presence.vehicleType)}
-                />
-                <InfoField
-                  label="Последний сигнал"
-                  missingNote="нет данных"
-                  value={formatShortDateTime(presence.lastSeenAt)}
-                />
-              </div>
-            ) : (
-              <p className="text-sm text-gray-500">
-                <MissingValue missingNote="нет данных presence" />
-              </p>
-            )}
-
-            <div className="mt-4 border-t border-gray-100 pt-4">
-              <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-gray-400 uppercase">
-                <Clock className="size-3.5" />
-                Последняя смена
-              </p>
-              {lastShift ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <InfoField
-                    label="Начало"
-                    missingNote="нет даты"
-                    value={formatShortDateTime(lastShift.startAt)}
+      <PageContainer>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 space-y-4">
+            <SectionCard title="Смена и транспорт">
+              {presence ? (
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  <InfoRow
+                    label="Статус"
+                    missingNote="нет статуса"
+                    value={getCourierShiftLabel(presence.shiftStatus)}
                   />
-                  <InfoField
-                    label="Конец"
-                    missingNote="смена открыта"
-                    value={
-                      lastShift.endAt ? formatShortDateTime(lastShift.endAt) : 'Открыта'
-                    }
+                  <InfoRow
+                    label="Транспорт"
+                    missingNote="нет транспорта"
+                    value={getCourierVehicleLabel(presence.vehicleType)}
                   />
-                </div>
+                  <InfoRow
+                    label="Последний сигнал"
+                    missingNote="нет данных"
+                    value={formatShortDateTime(presence.lastSeenAt)}
+                  />
+                </dl>
               ) : (
                 <p className="text-sm text-gray-500">
-                  <MissingValue missingNote="смен ещё не было" />
+                  <MissingValue missingNote="нет данных presence" />
                 </p>
               )}
-            </div>
-          </section>
 
-          <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm lg:col-span-2">
-            <h2 className="mb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase">
-              Доставки в работе
-              {routesStatus === 'succeeded' && routes.length > 0
-                ? ` · ${routes.length}`
-                : null}
-            </h2>
-            {routesStatus === 'loading' ? (
-              <p className="text-sm text-gray-500">Загрузка доставок...</p>
-            ) : null}
-            {routesStatus === 'failed' ? (
-              <p className="text-sm text-red-600">{routesError}</p>
-            ) : null}
-            {routesStatus === 'succeeded' ? (
-              <CourierDeliveriesTable routes={routes} />
-            ) : null}
-          </section>
+              <div className="mt-4 border-t border-gray-100 pt-4">
+                <SectionTitle as="h3" className="mb-2 flex items-center gap-1.5" variant="sub">
+                  <Clock className="size-3.5" />
+                  Последняя смена
+                </SectionTitle>
+                {lastShift ? (
+                  <dl className="grid gap-4 sm:grid-cols-2">
+                    <InfoRow
+                      label="Начало"
+                      missingNote="нет даты"
+                      value={formatShortDateTime(lastShift.startAt)}
+                    />
+                    <InfoRow
+                      label="Конец"
+                      missingNote="смена открыта"
+                      value={
+                        lastShift.endAt ? formatShortDateTime(lastShift.endAt) : 'Открыта'
+                      }
+                    />
+                  </dl>
+                ) : (
+                  <p className="text-sm text-gray-500">
+                    <MissingValue missingNote="смен ещё не было" />
+                  </p>
+                )}
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              title={
+                <>
+                  Доставки в работе
+                  {routesStatus === 'succeeded' && routes.length > 0
+                    ? ` · ${routes.length}`
+                    : null}
+                </>
+              }
+            >
+              {routesStatus === 'loading' ? (
+                <p className="text-sm text-gray-500">Загрузка…</p>
+              ) : null}
+              {routesStatus === 'failed' ? (
+                <p className="text-sm text-error">{routesError}</p>
+              ) : null}
+              {routesStatus === 'succeeded' ? (
+                <CourierDeliveriesTable routes={routes} />
+              ) : null}
+            </SectionCard>
+          </div>
+
+          <aside className="min-w-0 space-y-4">
+            <SectionCard title="Профиль">
+              <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                <InfoRow label="User ID" missingNote="нет id" value={`#${user.id}`} />
+                <InfoRow label="Courier ID" missingNote="нет id" value={`#${courier.id}`} />
+                <InfoRow
+                  label="Телефон"
+                  missingNote="нет телефона"
+                  value={formatPhone(user.phone)}
+                />
+                <InfoRow label="Имя" missingNote="нет имени" value={courier.title} />
+                <InfoRow
+                  label="Тип расчёта"
+                  missingNote="нет типа расчёта"
+                  value={getCourierCompensationLabel(courier.compensationType)}
+                />
+                <InfoRow
+                  label="Создан"
+                  missingNote="нет даты"
+                  value={formatShortDateTime(user.createdAt)}
+                />
+                <InfoRow
+                  label="Обновлён"
+                  missingNote="нет даты"
+                  value={formatShortDateTime(user.updatedAt)}
+                />
+              </dl>
+              <div className="mt-4 border-t border-gray-100 pt-4">
+                <ChangeCourierCompensationType
+                  compensationType={courier.compensationType}
+                  userId={user.id}
+                />
+              </div>
+            </SectionCard>
+          </aside>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

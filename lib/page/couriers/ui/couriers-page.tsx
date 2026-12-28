@@ -10,6 +10,7 @@ import {
   useEnsureCouriers,
 } from '@/lib/entity/user';
 import type { PublicUser } from '@/lib/entity/user';
+import { CouriersMobileList } from '@/lib/widgets/couriers-mobile-list';
 import { CouriersTable } from '@/lib/widgets/couriers-table';
 import { CouriersToolbar } from '@/lib/widgets/couriers-toolbar';
 
@@ -45,6 +46,8 @@ export function CouriersPage() {
     [couriers?.items, search],
   );
 
+  const emptyMessage = search.trim() ? 'Ничего не найдено' : 'Курьеров нет';
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <CouriersToolbar
@@ -53,15 +56,19 @@ export function CouriersPage() {
         total={couriers?.total}
       />
 
-      <div className="min-h-0 flex-1 overflow-hidden px-4 py-4 sm:px-6">
-        {status === 'loading' ? <p className="text-sm text-gray-500">Загрузка...</p> : null}
-        {status === 'failed' ? <p className="text-sm text-red-600">{error}</p> : null}
+      <div className="min-h-0 flex-1 overflow-hidden px-4 py-4 md:px-6">
+        {status === 'loading' ? <p className="text-sm text-gray-500">Загрузка…</p> : null}
+        {status === 'failed' ? <p className="text-sm text-error">{error}</p> : null}
 
         {status === 'succeeded' && couriers ? (
-          <CouriersTable
-            couriers={filteredCouriers}
-            emptyMessage={search.trim() ? 'Ничего не найдено' : 'Курьеров нет'}
-          />
+          <>
+            <div className="h-full md:hidden">
+              <CouriersMobileList couriers={filteredCouriers} emptyMessage={emptyMessage} />
+            </div>
+            <div className="hidden h-full md:block">
+              <CouriersTable couriers={filteredCouriers} emptyMessage={emptyMessage} />
+            </div>
+          </>
         ) : null}
       </div>
     </div>

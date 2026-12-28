@@ -1,11 +1,11 @@
-import { Plus } from 'lucide-react';
-
 import type { Route } from '@/lib/entity/route';
 import {
   groupRoutesByKanbanColumn,
   ROUTE_KANBAN_COLUMNS,
   type RouteKanbanColumn,
 } from '@/lib/entity/route/lib/route-kanban-status';
+import { ROUTE_STATUS_BADGE_TONE } from '@/lib/entity/route/lib/route-status-labels';
+import { Badge, EmptyState } from '@/lib/shared/ui';
 
 import { DeliveryCard } from './delivery-card';
 
@@ -13,30 +13,12 @@ type DeliveriesKanbanProps = {
   routes: Route[];
 };
 
-const COLUMN_THEME: Record<
-  RouteKanbanColumn,
-  { dotClassName: string; badgeClassName: string }
-> = {
-  waiting: {
-    dotClassName: 'bg-amber-400',
-    badgeClassName: 'bg-amber-50 text-amber-700',
-  },
-  accepted: {
-    dotClassName: 'bg-violet-400',
-    badgeClassName: 'bg-violet-50 text-violet-700',
-  },
-  in_transit: {
-    dotClassName: 'bg-blue-500',
-    badgeClassName: 'bg-blue-50 text-blue-700',
-  },
-  delivered: {
-    dotClassName: 'bg-emerald-500',
-    badgeClassName: 'bg-emerald-50 text-emerald-700',
-  },
-  cancelled: {
-    dotClassName: 'bg-gray-400',
-    badgeClassName: 'bg-gray-100 text-gray-600',
-  },
+const COLUMN_DOT: Record<RouteKanbanColumn, string> = {
+  waiting: 'bg-status-searching',
+  accepted: 'bg-courier-accepted',
+  in_transit: 'bg-status-in-progress',
+  delivered: 'bg-status-completed',
+  cancelled: 'bg-status-cancelled',
 };
 
 export function DeliveriesKanban({ routes }: DeliveriesKanbanProps) {
@@ -47,20 +29,15 @@ export function DeliveriesKanban({ routes }: DeliveriesKanbanProps) {
       <div className="flex h-full min-w-max gap-4">
         {ROUTE_KANBAN_COLUMNS.map(({ id, title }) => {
           const columnRoutes = groupedRoutes[id];
-          const theme = COLUMN_THEME[id];
 
           return (
             <section key={id} className="flex h-full w-72 shrink-0 flex-col">
               <header className="mb-3 flex shrink-0 items-center gap-2 px-1">
-                <span className={`size-2 shrink-0 rounded-full ${theme.dotClassName}`} />
-                <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
+                <span className={`size-2 shrink-0 rounded-full ${COLUMN_DOT[id]}`} />
+                <h2 className="min-w-0 flex-1 truncate text-sm font-bold text-gray-900">
                   {title}
                 </h2>
-                <span
-                  className={`rounded-md px-2 py-0.5 text-xs font-medium ${theme.badgeClassName}`}
-                >
-                  {columnRoutes.length}
-                </span>
+                <Badge tone={ROUTE_STATUS_BADGE_TONE[id]}>{columnRoutes.length}</Badge>
               </header>
 
               <div className="min-h-0 flex-1 overflow-y-auto pr-1">
@@ -70,9 +47,7 @@ export function DeliveriesKanban({ routes }: DeliveriesKanbanProps) {
                       <DeliveryCard key={route.id} column={id} route={route} />
                     ))
                   ) : (
-                    <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/80 px-4 py-8 text-center text-xs text-gray-400">
-                      Нет доставок
-                    </div>
+                    <EmptyState className="px-4 py-8 text-xs">Нет доставок</EmptyState>
                   )}
                 </div>
               </div>

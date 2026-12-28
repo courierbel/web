@@ -434,7 +434,7 @@ type RouteResponse = {
 };
 ```
 
-`paymentComponents.legs` — ключи `` `${pickupWaypointId}-${deliveryWaypointId}` ``. Подробнее в draft-доке.
+`paymentComponents` — `distance` (весь маршрут) + `windows[deliveryId]`. Подробнее в draft-доке.
 
 ---
 

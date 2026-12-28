@@ -17,7 +17,7 @@ import { setupAuthInterceptor } from '@/lib/shared/api/setup-auth-interceptor';
 const persistConfig = {
   key: 'root',
   storage,  
-  whitelist: ['auth'],
+  whitelist: ['auth', 'user'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

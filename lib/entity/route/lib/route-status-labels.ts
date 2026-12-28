@@ -1,3 +1,5 @@
+import type { BadgeTone } from '@/lib/shared/ui/badge';
+
 import type { RouteKanbanColumn } from './route-kanban-status';
 
 export const ROUTE_STATUS_LABELS: Record<RouteKanbanColumn, string> = {
@@ -8,10 +10,23 @@ export const ROUTE_STATUS_LABELS: Record<RouteKanbanColumn, string> = {
   cancelled: 'Отменено',
 };
 
-export const ROUTE_STATUS_BADGE_CLASS: Record<RouteKanbanColumn, string> = {
-  waiting: 'bg-amber-50 text-amber-700',
-  accepted: 'bg-violet-50 text-violet-700',
-  in_transit: 'bg-blue-50 text-blue-700',
-  delivered: 'bg-emerald-50 text-emerald-700',
-  cancelled: 'bg-gray-100 text-gray-600',
+export const ROUTE_STATUS_BADGE_TONE: Record<RouteKanbanColumn, BadgeTone> = {
+  waiting: 'status-searching',
+  accepted: 'courier-accepted',
+  in_transit: 'status-in-progress',
+  delivered: 'status-completed',
+  cancelled: 'status-cancelled',
 };
+
+/** @deprecated Prefer RouteStatusBadge / ROUTE_STATUS_BADGE_TONE */
+export const ROUTE_STATUS_BADGE_CLASS: Record<RouteKanbanColumn, string> = {
+  waiting: 'bg-status-searching-tint text-status-searching',
+  accepted: 'bg-courier-accepted-tint text-courier-accepted',
+  in_transit: 'bg-status-in-progress-tint text-status-in-progress',
+  delivered: 'bg-status-completed-tint text-status-completed',
+  cancelled: 'bg-status-cancelled-tint text-status-cancelled',
+};
+
+export function formatRouteNumber(id: number | string): string {
+  return `#${id}`;
+}
