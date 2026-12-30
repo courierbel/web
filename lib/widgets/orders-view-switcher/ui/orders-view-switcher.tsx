@@ -27,7 +27,7 @@ export function OrdersViewSwitcher({
       role="radiogroup"
       aria-label="Вид заказов"
       className={cn(
-        'grid min-w-0 flex-1 grid-cols-2 gap-2 rounded-card border border-gray-200 bg-white p-1.5',
+        'grid min-w-0 flex-1 grid-cols-2 gap-2 rounded-card border border-gray-200 bg-background p-1.5',
         className,
       )}
     >

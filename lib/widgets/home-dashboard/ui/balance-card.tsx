@@ -16,13 +16,13 @@ export function BalanceCard({ amountLabel, hint }: BalanceCardProps) {
           <p className="text-xs font-bold tracking-label text-primary uppercase">
             Баланс счёта
           </p>
-          <p className="mt-1 text-3xl leading-none font-bold tracking-tight text-midnight">
+          <p className="mt-1 text-3xl leading-none font-bold tracking-tight text-heading">
             {amountLabel}
           </p>
           {hint ? <p className="mt-2 text-sm font-normal text-gray-500">{hint}</p> : null}
         </div>
 
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-control bg-white shadow-card">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-control bg-background shadow-card">
           <Wallet className="size-5 text-primary" strokeWidth={2.25} />
         </div>
       </div>
@@ -39,7 +39,7 @@ export function BalanceCard({ amountLabel, hint }: BalanceCardProps) {
         </Link>
 
         <Link
-          className="inline-flex h-control flex-1 items-center justify-center gap-2 rounded-control border-[1.5px] border-primary text-base font-bold text-primary transition hover:bg-white/60"
+          className="inline-flex h-control flex-1 items-center justify-center gap-2 rounded-control border-[1.5px] border-primary text-base font-bold text-primary transition hover:bg-background/60"
           href={ROUTES.history}
         >
           <History className="size-4.5" strokeWidth={2.25} />

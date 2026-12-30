@@ -140,7 +140,9 @@ export function RouteWizardDesktopPage() {
   const pickupWaypointId = useAppSelector(selectPickupWaypointId);
   const deliveries = useAppSelector(selectDeliveryWaypoints);
   const isEditing = useAppSelector(selectIsEditingDraft);
-  const balance = useAppSelector((state) => state.user.profile?.balance ?? 0);
+  const profile = useAppSelector((state) => state.user.profile);
+  const isAdmin = profile?.role === 'ADMIN';
+  const balance = profile?.balance ?? 0;
 
   // One section open at a time. `null` = "pick the default based on draft state".
   const [userExpanded, setUserExpanded] = useState<SectionKey | null>(null);
@@ -190,8 +192,12 @@ export function RouteWizardDesktopPage() {
     }
   }, [router]);
 
-  // Load sender list for the pickup form.
+  // Load sender list for the pickup form. Admin edits addresses manually.
   useEffect(() => {
+    if (!profile || isAdmin) {
+      return;
+    }
+
     let cancelled = false;
     void (async () => {
       try {
@@ -207,11 +213,15 @@ export function RouteWizardDesktopPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isAdmin, profile]);
 
   // Lazy-create the draft if we landed here directly without one.
   useEffect(() => {
-    if (draftId != null || draftCreatingRef.current) {
+    if (!profile || draftId != null || draftCreatingRef.current) {
+      return;
+    }
+    if (isAdmin) {
+      router.replace(ROUTES.dashboard);
       return;
     }
     draftCreatingRef.current = true;
@@ -222,7 +232,7 @@ export function RouteWizardDesktopPage() {
         setDraftError((result.payload as string) ?? 'Не удалось создать черновик');
       }
     })();
-  }, [draftId, dispatch]);
+  }, [draftId, dispatch, isAdmin, profile, router]);
 
   const expandSection = (key: SectionKey) => {
     setUserExpanded(key);
@@ -392,7 +402,7 @@ export function RouteWizardDesktopPage() {
           (result.payload as string) ?? 'Не удалось опубликовать доставку',
         );
       }
-      router.replace(ROUTES.routeSuccess(result.payload.id));
+      router.replace(ROUTES.routeSuccess(result.payload.id, { edited: isEditing }));
     } catch (error) {
       setPublishError(
         error instanceof Error ? error.message : 'Не удалось опубликовать доставку',
@@ -424,7 +434,7 @@ export function RouteWizardDesktopPage() {
     );
   }
 
-  if (draftId == null || !isSenderReady) {
+  if (!profile || draftId == null || (!isAdmin && !isSenderReady)) {
     return <PageState className="md:px-6">Готовим мастер…</PageState>;
   }
 
@@ -470,7 +480,7 @@ export function RouteWizardDesktopPage() {
             <RoutePickupForm
               key={pickupWaypointId ?? 'new-pickup'}
               initialWaypoint={pickup}
-              senderList={senderList}
+              senderList={isAdmin ? [] : senderList}
               onSubmit={onPickupSubmit}
               footerMode="inline"
               submitLabel={pickup ? 'Сохранить забор' : 'Сохранить и продолжить'}
@@ -595,7 +605,7 @@ export function RouteWizardDesktopPage() {
               type="button"
               onClick={onAddDeliveryClick}
               disabled={!pickup}
-              className="flex w-full items-center justify-center gap-2 rounded-card-lg border-2 border-dashed border-gray-300 bg-white px-4 py-6 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary-tint/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-card-lg border-2 border-dashed border-gray-300 bg-background px-4 py-6 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary-tint/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="size-4" />
               Добавить доставку {deliveries.length + 1} из {MAX_DELIVERIES}
@@ -640,6 +650,7 @@ export function RouteWizardDesktopPage() {
           deliveries={deliveries}
           totalKopecks={totalKopecks}
           balanceKopecks={balance}
+          showBalance={!isAdmin}
           isEditing={isEditing}
           canPublish={canPublish}
           isPublishing={isPublishing}

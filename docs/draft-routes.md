@@ -1,7 +1,7 @@
 # Draft routes — интеграция на фронтенде
 
 Пошаговое создание доставки через черновик (`published: false` → publish).  
-Все эндпоинты требуют роль **CUSTOMER** и JWT:
+`POST /routes/draft` доступен только роли **CUSTOMER**. Остальные draft-эндпоинты доступны **CUSTOMER** и **ADMIN**. Нужен JWT:
 
 ```http
 Authorization: Bearer <access_token>
@@ -40,6 +40,10 @@ Content-Type: application/json
 - Дистанция и цена считаются **сразу** при добавлении/изменении координат/окна, а не на publish.
 - Publish: есть PICKUP, ≥1 DELIVERY, заполнен `paymentComponents.distance`, есть `windows` на каждую DELIVERY.
 - Списки `GET /routes/incomplete` / `complete` / `GET /routes/all` — только **опубликованные**. Черновик читать через `GET /routes/draft/:routeId`.
+- Клиент правит только свой unpublished-маршрут без курьера.
+- Админ может править любой маршрут: waiting через unpublish, `accepted` / `in_transit` без unpublish, пока есть хотя бы одна точка без `actualArrivalTime`.
+- Админ не создаёт новый черновик. Заморозка оплаты при publish/сохранении списывается с кошелька заказчика маршрута.
+- Точку с `actualArrivalTime` удалять нельзя.
 
 ---
 
@@ -486,13 +490,14 @@ Body: нет.
 **200** — полный `RouteResponse` с `published: true`, waypoints, deliveries, `waypointToZones`, customer, courier.
 
 После publish маршрут появляется в `GET /routes/incomplete` (пока не все waypoints закрыты).  
-Повторный publish / правки draft-эндпоинтами → **409**.
+Повторный publish клиентом / правки draft-эндпоинтами клиентом → **409**.  
+Админ может вызвать publish на уже опубликованном маршруте с курьером: маршрут остаётся published, пересчитывается только заморозка оплаты заказчика.
 
 | HTTP | Когда |
 | --- | --- |
-| 400 | Нет PICKUP/DELIVERY или нет рассчитанных distance/windows |
+| 400 | Нет PICKUP/DELIVERY, нет рассчитанных distance/windows или недостаточно средств у заказчика |
 | 404 | Черновик не найден |
-| 409 | Уже опубликован |
+| 409 | Уже опубликован (клиент или waiting без unpublish) / доставка уже завершена |
 
 ---
 
@@ -511,7 +516,7 @@ Body: нет.
 | HTTP | Когда |
 | --- | --- |
 | 404 | Маршрут не найден / чужой |
-| 409 | Ещё не опубликован |
+| 409 | Ещё не опубликован / уже назначен курьер |
 
 ---
 

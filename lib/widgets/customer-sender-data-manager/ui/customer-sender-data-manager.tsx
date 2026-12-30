@@ -280,7 +280,7 @@ export function CustomerSenderDataManager() {
 
             return (
               <li key={item.id}>
-                <div className="rounded-card border border-border bg-white p-4 shadow-card">
+                <div className="rounded-card border border-border bg-background p-4 shadow-card">
                   <button
                     className="flex w-full items-start gap-3 text-left"
                     onClick={() => openEdit(item)}

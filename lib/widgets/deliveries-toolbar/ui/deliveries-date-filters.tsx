@@ -99,7 +99,7 @@ export function DeliveriesDateFilters({
             Фильтр по дате
           </span>
           <select
-            className="h-control w-full rounded-control border border-gray-200 bg-white px-3 text-base text-gray-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 md:h-control-sm md:text-xs"
+            className="h-control w-full rounded-control border border-gray-200 bg-background px-3 text-base text-gray-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 md:h-control-sm md:text-xs"
             onChange={(event) => {
               updateFilters({
                 dateFilterBy: event.target.value as DeliveriesDateFilterBy,

@@ -133,7 +133,7 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'relative flex w-full max-h-[90dvh] flex-col overflow-hidden border border-border bg-white shadow-overlay outline-none',
+          'relative flex w-full max-h-[90dvh] flex-col overflow-hidden border border-border bg-background shadow-overlay outline-none',
           'transition duration-200 ease-out motion-reduce:transition-none',
           isCenter
             ? size === 'lg'

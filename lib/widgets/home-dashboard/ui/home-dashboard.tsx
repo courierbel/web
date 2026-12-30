@@ -198,7 +198,7 @@ export function HomeDashboard() {
             <HeroDeliveryCarouselSkeleton />
           ) : incomplete.length > 0 ? (
             <section className="space-y-3">
-              <h2 className="text-base font-bold text-midnight">Активные доставки</h2>
+              <h2 className="text-base font-bold text-heading">Активные доставки</h2>
               <HeroDeliveryCarousel routes={incomplete} />
             </section>
           ) : null}

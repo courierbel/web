@@ -36,6 +36,7 @@ import { PageState } from '@/lib/shared/ui/state';
 import { CourierCurrentStepCard } from '@/lib/widgets/courier-current-step';
 import { RouteMap } from '@/lib/widgets/route-map';
 import { OptionChipGroup, type OptionChipItem } from '@/lib/widgets/route-wizard-ui';
+import { WaypointComment } from '@/lib/widgets/waypoint-comment';
 
 import { CourierDeliveryDetailSkeleton } from './courier-delivery-detail-skeleton';
 
@@ -47,7 +48,7 @@ const DETAIL_TABS: readonly OptionChipItem<DetailTab>[] = [
 ];
 
 const ACTION_CLASS =
-  'inline-flex h-cta min-w-0 flex-1 items-center justify-center gap-2 rounded-card border border-gray-200 bg-white px-3 text-base font-bold text-gray-900';
+  'inline-flex h-cta min-w-0 flex-1 items-center justify-center gap-2 rounded-card border border-gray-200 bg-background px-3 text-base font-bold text-gray-900';
 
 function formatClockTime(iso: string | null | undefined): string | null {
   if (!iso) {
@@ -105,7 +106,7 @@ function WaypointTypeIcon({ type }: { type: Waypoint['waypointType'] }) {
   return (
     <span
       className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
-        isPickup ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'
+        isPickup ? 'bg-heading text-background' : 'bg-gray-100 text-gray-600'
       }`}
     >
       {isPickup ? <Building2 className="size-3.5" /> : <MapPin className="size-3.5" />}
@@ -168,7 +169,7 @@ function AvailablePreviewCard({
   const overdue = isWaypointOverdue(waypoint);
 
   return (
-    <section className="rounded-card-lg border border-gray-200 bg-white p-4">
+    <section className="rounded-card-lg border border-gray-200 bg-background p-4">
       <p className="text-sm font-bold tracking-wide text-gray-500 uppercase">
         Первая точка
       </p>
@@ -207,7 +208,7 @@ function WaypointListRow({
   const phoneLabel = revealDetails ? formatWaypointPhone(waypoint.phone) : null;
 
   return (
-    <div className="rounded-card border border-gray-200 bg-white p-4">
+    <div className="rounded-card border border-gray-200 bg-background p-4">
       <div className="flex items-start gap-3">
         <WaypointTypeIcon type={waypoint.waypointType} />
         <div className="min-w-0 flex-1">
@@ -230,8 +231,11 @@ function WaypointListRow({
           {itemsLabel ? (
             <p className="mt-2 text-base leading-6 text-gray-700">{itemsLabel}</p>
           ) : null}
-          {revealDetails && waypoint.comment ? (
-            <p className="mt-2 text-base leading-6 text-gray-600">{waypoint.comment}</p>
+          {revealDetails ? (
+            <WaypointComment
+              className="mt-2 text-base leading-6 break-words text-gray-600"
+              comment={waypoint.comment}
+            />
           ) : null}
           {phoneLabel && waypoint.phone ? (
             <a
@@ -276,6 +280,10 @@ function VisitedWaypointRow({
         {itemsLabel ? (
           <p className="mt-1 text-base leading-6 text-gray-500">{itemsLabel}</p>
         ) : null}
+        <WaypointComment
+          className="mt-1 text-base leading-6 break-words text-gray-500"
+          comment={waypoint.comment}
+        />
       </div>
     </div>
   );
@@ -304,7 +312,7 @@ function RouteBadges({ route }: { route: Route }) {
 
 function CourierDetailHeader({ route }: { route: Route }) {
   return (
-    <div className="shrink-0 border-b border-gray-200 bg-white px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5">
+    <div className="shrink-0 border-b border-gray-200 bg-background px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5">
       <div className="flex items-center gap-2">
         <IconButton aria-label="Назад" href={ROUTES.home} size="sm">
           <ArrowLeft className="size-4" />
@@ -359,7 +367,7 @@ function RouteDetailLayout({
         </div>
       ) : (
         <div className="min-h-0 flex-1 px-4 py-4">
-          <div className="h-full overflow-hidden rounded-card-lg border border-gray-200 bg-white">
+          <div className="h-full overflow-hidden rounded-card-lg border border-gray-200 bg-background">
             <RouteMap
               className="h-full w-full"
               courierId={route.courierId}
@@ -371,7 +379,7 @@ function RouteDetailLayout({
       )}
 
       {footer ? (
-        <div className="shrink-0 border-t border-gray-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-gray-200 bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {footer}
         </div>
       ) : null}
@@ -395,7 +403,7 @@ function OwnedRouteWorkView({ route }: { route: Route }) {
       {current ? (
         <CourierCurrentStepCard route={route} waypoint={current} />
       ) : (
-        <p className="rounded-card-lg border border-gray-200 bg-white p-4 text-base text-gray-600">
+        <p className="rounded-card-lg border border-gray-200 bg-background p-4 text-base text-gray-600">
           Все точки посещены
         </p>
       )}
@@ -416,7 +424,7 @@ function OwnedRouteWorkView({ route }: { route: Route }) {
 
       {visited.length > 0 ? (
         <details
-          className="rounded-card border border-gray-200 bg-white px-4"
+          className="rounded-card border border-gray-200 bg-background px-4"
           open={completed || undefined}
         >
           <summary className="cursor-pointer py-4 text-base font-bold text-gray-900">

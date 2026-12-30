@@ -56,7 +56,7 @@ export function CourierShiftListItem({
           'overflow-hidden rounded-card border p-4 shadow-card transition',
           isCurrent
             ? 'border-primary/30 bg-primary-tint hover:bg-primary-tint/80'
-            : 'border-border bg-white hover:bg-gray-50',
+            : 'border-border bg-background hover:bg-gray-50',
         )}
       >
         <div className="flex items-start justify-between gap-3">

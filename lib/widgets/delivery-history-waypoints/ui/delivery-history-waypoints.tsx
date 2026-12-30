@@ -48,7 +48,7 @@ function WaypointTypeIcon({
     <span
       className={`flex shrink-0 items-center justify-center rounded-full ${
         isMd ? 'size-6' : 'size-5'
-      } ${isPickup ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500'}`}
+      } ${isPickup ? 'bg-heading text-background' : 'bg-gray-100 text-gray-500'}`}
     >
       <span className="sr-only">{getWaypointTypeLabel(type)}</span>
       {isPickup ? (

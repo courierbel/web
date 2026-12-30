@@ -105,7 +105,7 @@ function WaypointRow({
     iconNode = (
       <span
         className={`flex size-6 items-center justify-center rounded-full ${
-          isPickup ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500'
+          isPickup ? 'bg-heading text-background' : 'bg-gray-100 text-gray-500'
         }`}
       >
         {isPickup ? <Building2 className="size-3" /> : <MapPin className="size-3" />}
@@ -113,13 +113,13 @@ function WaypointRow({
     );
   } else if (isCurrent) {
     iconNode = (
-      <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary bg-white text-primary">
+      <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary bg-background text-primary">
         <MapPin className="size-3" />
       </span>
     );
   } else {
     iconNode = (
-      <span className="flex size-6 items-center justify-center rounded-full border-2 border-gray-200 bg-white text-gray-400">
+      <span className="flex size-6 items-center justify-center rounded-full border-2 border-gray-200 bg-background text-gray-400">
         {isPickup ? <Building2 className="size-3" /> : <MapPin className="size-3" />}
       </span>
     );
@@ -184,7 +184,7 @@ function KanbanWaypointRow({
       <div className="flex w-7 shrink-0 flex-col items-center">
         <span
           className={`flex size-6 items-center justify-center rounded-full ${
-            isPickup ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500'
+            isPickup ? 'bg-heading text-background' : 'bg-gray-100 text-gray-500'
           }`}
         >
           {isPickup ? <Building2 className="size-3" /> : <MapPin className="size-3" />}
@@ -232,7 +232,7 @@ function CompactCourierOrderCard({
   const outsideKm = getRouteOutsideKm(route);
 
   return (
-    <article className="overflow-hidden rounded-card-lg border border-gray-200 bg-white transition">
+    <article className="overflow-hidden rounded-card-lg border border-gray-200 bg-background transition">
       <Link className="block" href={href}>
         <div className="flex flex-col gap-3.5 p-4">
           <div className="flex items-start justify-between gap-3">
@@ -309,7 +309,7 @@ export function CourierOrderCard({
 
   return (
     <article
-      className={`overflow-hidden rounded-card-lg border border-gray-200 bg-white transition ${
+      className={`overflow-hidden rounded-card-lg border border-gray-200 bg-background transition ${
         variant === 'completed' ? 'opacity-90' : ''
       }`}
     >

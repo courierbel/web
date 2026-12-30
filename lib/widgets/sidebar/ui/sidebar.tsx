@@ -63,13 +63,13 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
 
   return (
     <aside
-      className={`flex h-full w-64 shrink-0 flex-col border-r border-gray-200 bg-white px-4 py-6 ${className ?? ''}`}
+      className={`flex h-full w-64 shrink-0 flex-col border-r border-gray-200 bg-background px-4 py-6 ${className ?? ''}`}
     >
       <div className="mb-8 flex items-center gap-3 px-2">
         <div className="flex size-10 items-center justify-center rounded-xl bg-primary">
           <Truck className="size-5 text-white" strokeWidth={2.25} />
         </div>
-        <span className="text-xl font-bold tracking-tight text-midnight">Курьеръ</span>
+        <span className="text-xl font-bold tracking-tight text-heading">Курьеръ</span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1">
@@ -82,7 +82,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-normal transition-colors ${
                 isActive
                   ? 'bg-primary-tint text-primary'
-                  : 'text-gray-500 hover:bg-gray-50 hover:text-midnight'
+                  : 'text-gray-500 hover:bg-gray-50 hover:text-heading'
               }`}
               href={href}
               onClick={onNavigate}

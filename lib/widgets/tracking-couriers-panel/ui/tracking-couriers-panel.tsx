@@ -35,7 +35,7 @@ export function TrackingCouriersPanel({
 
   return (
     <aside
-      className={`flex min-h-0 flex-col overflow-hidden rounded-card border border-gray-200 bg-white ${className ?? ''}`}
+      className={`flex min-h-0 flex-col overflow-hidden rounded-card border border-gray-200 bg-background ${className ?? ''}`}
     >
       <div className="shrink-0 border-b border-gray-100 px-4 py-3">
         <h2 className="text-sm font-bold text-gray-900">Курьеры</h2>

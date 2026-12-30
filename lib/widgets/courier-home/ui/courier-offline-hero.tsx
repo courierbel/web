@@ -10,7 +10,7 @@ export function CourierOfflineHero({
   subtitle = 'Выйди на смену, чтобы начать принимать заказы на доставку.',
 }: CourierOfflineHeroProps) {
   return (
-    <section className="flex flex-col items-center rounded-card-lg bg-white px-5 py-8 text-center shadow-card">
+    <section className="flex flex-col items-center rounded-card-lg bg-background px-5 py-8 text-center shadow-card">
       <div className="flex size-28 items-center justify-center rounded-full bg-primary-tint">
         <Moon className="size-12 text-primary" strokeWidth={1.75} />
       </div>

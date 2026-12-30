@@ -30,7 +30,7 @@ export function OptionChipGroup<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        'grid gap-2 rounded-card border border-gray-200 bg-white p-1.5',
+        'grid gap-2 rounded-card border border-gray-200 bg-background p-1.5',
         options.length === 2 ? 'grid-cols-2' : 'grid-cols-3',
         className,
       )}

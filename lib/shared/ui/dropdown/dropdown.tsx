@@ -33,7 +33,7 @@ export function Dropdown({
       {open ? (
         <div
           className={cn(
-            'absolute top-[calc(100%+4px)] z-dropdown min-w-[200px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-gray-200 bg-white shadow-lg',
+            'absolute top-[calc(100%+4px)] z-dropdown min-w-[200px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-gray-200 bg-background shadow-raised',
             align === 'left' ? 'left-0' : 'right-0',
             panelClassName,
           )}
@@ -69,7 +69,7 @@ export function FilterButton({
         'inline-flex h-control items-center gap-1.5 rounded-control border px-2.5 text-xs font-bold transition md:h-control-sm',
         active
           ? 'border-primary/20 bg-primary-tint text-primary'
-          : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50',
+          : 'border-gray-200 bg-background text-gray-700 hover:bg-gray-50',
         className,
       )}
     >

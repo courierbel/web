@@ -52,7 +52,7 @@ export function CourierShiftHeader({
   }, []);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-gray-200 bg-white px-3 py-2.5">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-gray-200 bg-background px-3 py-2.5">
       <Badge tone={getCourierShiftBadgeTone(shiftStatus)}>
         {getCourierShiftLabel(shiftStatus)}
       </Badge>

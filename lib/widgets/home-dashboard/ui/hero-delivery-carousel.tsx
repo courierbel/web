@@ -96,7 +96,7 @@ function HeroCard({ route }: { route: Route }) {
           ? 'bg-midnight'
           : isSolid
             ? 'bg-primary'
-            : 'border-2 border-primary bg-white'
+            : 'border-2 border-primary bg-background'
       }`}
       href={ROUTES.delivery(route.id)}
     >
@@ -127,7 +127,7 @@ function HeroCard({ route }: { route: Route }) {
         </span>
         <span
           className={`text-xl font-bold tracking-tight ${
-            isOutlined ? 'text-midnight' : 'text-white'
+            isOutlined ? 'text-heading' : 'text-white'
           }`}
         >
           {formatRouteCode(route.id)}
@@ -163,7 +163,7 @@ function HeroCard({ route }: { route: Route }) {
           </p>
           <p
             className={`text-sm font-bold ${
-              isOutlined ? 'text-midnight' : 'text-white'
+              isOutlined ? 'text-heading' : 'text-white'
             }`}
           >
             {copy.status}
@@ -198,7 +198,7 @@ function HeroCard({ route }: { route: Route }) {
             </p>
             <p
               className={`mt-1 line-clamp-2 text-base font-bold ${
-                isOutlined ? 'text-midnight' : 'text-white'
+                isOutlined ? 'text-heading' : 'text-white'
               }`}
             >
               {address}

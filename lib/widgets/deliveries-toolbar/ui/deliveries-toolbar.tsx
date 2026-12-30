@@ -50,7 +50,7 @@ export function DeliveriesToolbar({
             value={filters.search}
           />
           {actions}
-          <div className="hidden shrink-0 items-center rounded-control border border-gray-200 bg-white p-0.5 md:flex">
+          <div className="hidden shrink-0 items-center rounded-control border border-gray-200 bg-background p-0.5 md:flex">
             <button
               aria-label="Канбан"
               aria-pressed={viewMode === 'kanban'}

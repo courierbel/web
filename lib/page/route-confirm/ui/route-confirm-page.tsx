@@ -111,7 +111,7 @@ function DeliveryCard({
   const paymentWindow = findPaymentWindow(paymentComponents, delivery.id);
 
   return (
-    <div className="overflow-hidden rounded-card-lg border-2 border-primary bg-white">
+    <div className="overflow-hidden rounded-card-lg border-2 border-primary bg-background">
       <div className="flex items-center gap-2 border-b border-gray-100 bg-gray-50 px-3 py-3">
         <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
           {index}
@@ -144,6 +144,9 @@ function DeliveryCard({
           </div>
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="text-sm font-bold text-gray-900">{address}</div>
+            {delivery.comment?.trim() ? (
+              <div className="text-xs text-gray-500">{delivery.comment}</div>
+            ) : null}
             {timeSlot ? (
               <div className="text-xs font-bold tracking-label text-gray-500 uppercase">
                 {timeSlot}
@@ -201,7 +204,9 @@ export function RouteConfirmPage() {
   const pickup = useAppSelector(selectPickupWaypoint);
   const deliveries = useAppSelector(selectDeliveryWaypoints);
   const isEditing = useAppSelector(selectIsEditingDraft);
-  const balance = useAppSelector((state) => state.user.profile?.balance ?? 0);
+  const profile = useAppSelector((state) => state.user.profile);
+  const isAdmin = profile?.role === 'ADMIN';
+  const balance = profile?.balance ?? 0;
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -242,7 +247,7 @@ export function RouteConfirmPage() {
       if (publishDraft.rejected.match(result)) {
         throw new Error((result.payload as string) ?? 'Не удалось опубликовать доставку');
       }
-      router.replace(ROUTES.routeSuccess(result.payload.id));
+      router.replace(ROUTES.routeSuccess(result.payload.id, { edited: isEditing }));
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : 'Не удалось опубликовать доставку',
@@ -309,7 +314,7 @@ export function RouteConfirmPage() {
             </span>
           </div>
 
-          <div className="space-y-3 rounded-card border-2 border-midnight bg-white p-4">
+          <div className="space-y-3 rounded-card border-2 border-midnight bg-background p-4">
             <div className="flex items-center gap-3">
               <div className="flex size-12 shrink-0 items-center justify-center rounded-control bg-midnight text-white">
                 <Building2 className="size-5.5" />
@@ -318,6 +323,9 @@ export function RouteConfirmPage() {
                 {pickup.address}
               </div>
             </div>
+            {pickup.comment?.trim() ? (
+              <p className="text-sm text-gray-600">{pickup.comment}</p>
+            ) : null}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1 rounded-control bg-gray-50 p-3">
@@ -370,7 +378,7 @@ export function RouteConfirmPage() {
             type="button"
             disabled={isBusy}
             onClick={onAddDelivery}
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-card-lg border-2 border-dashed border-gray-200 bg-white px-4 py-8 disabled:opacity-50"
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-card-lg border-2 border-dashed border-gray-200 bg-background px-4 py-8 disabled:opacity-50"
           >
             <div className="flex size-14 items-center justify-center rounded-full bg-gray-50 text-primary">
               <Plus className="size-6" />
@@ -387,7 +395,11 @@ export function RouteConfirmPage() {
 
       <RouteDistanceSection paymentComponents={draft?.paymentComponents} />
 
-      <RouteTotalCard totalKopecks={deliveryTotal} balanceKopecks={balance} />
+      <RouteTotalCard
+        balanceKopecks={balance}
+        showBalance={!isAdmin}
+        totalKopecks={deliveryTotal}
+      />
 
       <StickyFooter note="Данные сохраняются при продолжении">
         {errorMessage ? (

@@ -47,7 +47,7 @@ export function CourierHomeIdentity({
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div
           className={cn(
-            'flex shrink-0 items-center justify-center rounded-full bg-white font-extrabold text-midnight shadow-card',
+            'flex shrink-0 items-center justify-center rounded-full bg-background font-extrabold text-heading shadow-card',
             compact ? 'size-10 text-sm' : 'size-12 text-base',
           )}
         >

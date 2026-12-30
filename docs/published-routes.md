@@ -472,4 +472,6 @@ const routes = await api.get('/routes', {
 | Смотреть / назначать курьера (admin) | этот документ (`/routes/...`) |
 | Списки / claim / прибытие (courier) | [`published-routes-courier.md`](./published-routes-courier.md) |
 
-После `unpublish` маршрут пропадает из клиентских/админских списков published; `claim` / `assign` на него вернут **400** (нужен published).
+После `unpublish` маршрут пропадает из клиентских/админских списков published; `claim` / `assign` на него вернут **400** (нужен published). Unpublish доступен клиенту и админу только пока курьер не назначен.
+
+Админ может править уже принятую или идущую доставку без unpublish: draft-мутации идут по published-маршруту, курьер продолжает видеть заказ. Сохранение вызывает `POST /routes/draft/:id/publish` и пересчитывает заморозку с кошелька заказчика. Завершённую доставку править нельзя.

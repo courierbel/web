@@ -39,7 +39,7 @@ export function CourierInProgressBanner({
 
   return (
     <Link
-      className="flex items-center gap-3 rounded-card-lg bg-white px-4 py-3.5 shadow-card transition hover:shadow-raised"
+      className="flex items-center gap-3 rounded-card-lg bg-background px-4 py-3.5 shadow-card transition hover:shadow-raised"
       href={ROUTES.dashboard}
     >
       <div className="min-w-0 flex-1">

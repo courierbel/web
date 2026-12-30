@@ -8,7 +8,7 @@ export function CourierOrderCardSkeleton({
   withAction = false,
 }: CourierOrderCardSkeletonProps) {
   return (
-    <article className="overflow-hidden rounded-card-lg border border-gray-200 bg-white">
+    <article className="overflow-hidden rounded-card-lg border border-gray-200 bg-background">
       <div className="flex flex-col gap-3.5 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">

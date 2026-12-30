@@ -10,7 +10,7 @@ export type PhoneInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'
 export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
   function PhoneInput({ className, invalid, prefix = '+375', ...props }, ref) {
     return (
-      <div className="flex h-control overflow-hidden rounded-control border border-gray-200 bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+      <div className="flex h-control overflow-hidden rounded-control border border-gray-200 bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
         <span className="flex shrink-0 items-center border-r border-gray-200 bg-gray-50 px-3 text-sm text-gray-600">
           {prefix}
         </span>

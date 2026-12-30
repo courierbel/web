@@ -35,6 +35,7 @@ export const ROUTES = {
   routePackage: '/route/package',
   routeReview: '/route/review',
   routeConfirm: '/route/confirm',
-  routeSuccess: (id: number | string) => `/route/success?id=${id}`,
+  routeSuccess: (id: number | string, options?: { edited?: boolean }) =>
+    options?.edited ? `/route/success?id=${id}&edited=1` : `/route/success?id=${id}`,
   routeNew: '/delivery/new',
 } as const;

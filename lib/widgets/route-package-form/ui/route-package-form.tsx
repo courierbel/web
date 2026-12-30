@@ -199,7 +199,7 @@ export function RoutePackageForm({
               editingItemId === item.id ? (
                 <li
                   key={item.id}
-                  className="space-y-3 rounded-card border-2 border-primary/20 bg-white p-4"
+                  className="space-y-3 rounded-card border-2 border-primary/20 bg-background p-4"
                 >
                   <div className="flex items-center gap-2">
                     <div className="flex size-7 items-center justify-center rounded-control bg-primary text-white">
@@ -251,7 +251,7 @@ export function RoutePackageForm({
               ) : (
                 <li
                   key={item.id}
-                  className="flex items-center gap-3 rounded-card border border-gray-200 bg-white p-3"
+                  className="flex items-center gap-3 rounded-card border border-gray-200 bg-background p-3"
                 >
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-tint text-primary">
                     <Shirt className="size-4" />
@@ -286,7 +286,7 @@ export function RoutePackageForm({
         )}
       </section>
 
-      <section className="space-y-3 rounded-card border border-gray-200 bg-white p-4">
+      <section className="space-y-3 rounded-card border border-gray-200 bg-background p-4">
         <FormField label="Что в посылке?" required>
           {({ id }) => (
             <Input
@@ -317,7 +317,7 @@ export function RoutePackageForm({
         </FormField>
 
         <InfoNote>
-          Ценность нужна для страховки. Укажите рыночную стоимость каждого предмета.
+          Ценность нужна для страховки. Укажите рыночную стоимость каждого предмета. <br/><b>После заполнения, нажмите "Добавить в посылку".</b>
         </InfoNote>
 
         <Button
@@ -331,7 +331,7 @@ export function RoutePackageForm({
         </Button>
       </section>
 
-      <section className="flex items-center justify-between gap-3 rounded-card border border-gray-200 bg-white p-4">
+      <section className="flex items-center justify-between gap-3 rounded-card border border-gray-200 bg-background p-4">
         <div>
           <SectionTitle as="p" variant="eyebrow">
             Итоговая ценность

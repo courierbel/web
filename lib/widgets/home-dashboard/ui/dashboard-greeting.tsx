@@ -17,7 +17,7 @@ export function DashboardGreeting({ displayName, companyName }: DashboardGreetin
         {getGreetingLabel()}, {displayName}
       </p>
       {companyName ? (
-        <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight text-midnight lg:text-3xl">
+        <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight text-heading lg:text-3xl">
           {companyName}
         </h1>
       ) : null}

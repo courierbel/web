@@ -1,16 +1,18 @@
 'use client';
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Info, Map, MapPin, Receipt } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/lib/app/store/hooks';
 import { AssignCourierPanel } from '@/lib/features/assign-courier';
 import { RouteMap } from '@/lib/widgets/route-map';
 import { buildDashboardHrefWithFilters } from '@/lib/widgets/deliveries-toolbar';
+import { DeliveryDetailMobile } from '@/lib/widgets/delivery-detail-mobile';
 import { PaymentLegBreakdown } from '@/lib/widgets/payment-leg-breakdown';
 import { WaypointTimelineItem } from '@/lib/widgets/waypoint-timeline-item';
 import {
+  canAdminEditRoute,
   clearCurrentRoute,
   fetchAdminRoute,
   formatRouteNumber,
@@ -25,6 +27,8 @@ import {
   selectRouteStatus,
   sortWaypointsById,
 } from '@/lib/entity/route';
+import { startEditRoute } from '@/lib/features/start-route';
+import { Button } from '@/lib/shared/ui/button';
 import type { Route } from '@/lib/entity/route';
 import {
   fetchCustomers,
@@ -32,32 +36,82 @@ import {
   formatCustomerLabel,
   selectCustomers,
 } from '@/lib/entity/user';
-import { SectionCard, InfoRow } from '@/lib/shared/ui/card';
+import { useIsDesktop } from '@/lib/shared/lib/hooks';
+import { Card, SectionCard, InfoRow, SectionTitle } from '@/lib/shared/ui/card';
 import { DetailPageHeader, PageContainer } from '@/lib/shared/ui/layout';
 import { MissingValue } from '@/lib/shared/ui/MissingValue';
 import { PageState } from '@/lib/shared/ui/state';
 
-function DeliveryDetailContent({ route }: { route: Route }) {
-  const dispatch = useAppDispatch();
-  const searchParams = useSearchParams();
-  const dashboardHref = useMemo(
-    () => buildDashboardHrefWithFilters(searchParams),
-    [searchParams],
+function AdminCustomerCard({ customerLabel }: { customerLabel: string | null }) {
+  return (
+    <Card size="lg">
+      <SectionTitle as="p" variant="eyebrow">
+        Клиент
+      </SectionTitle>
+      <p className="mt-2 text-lg font-bold text-gray-900">
+        {customerLabel ?? <MissingValue missingNote="нет данных о клиенте" />}
+      </p>
+    </Card>
   );
-  const customers = useAppSelector(selectCustomers);
+}
+
+function AdminCourierReward({ route }: { route: Route }) {
+  if (route.courierId == null || route.courierRewardAmount == null) {
+    return null;
+  }
+
+  return (
+    <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
+      <SectionTitle as="p" variant="eyebrow">
+        Вознаграждение курьера
+      </SectionTitle>
+      <span className="text-lg font-bold text-gray-900">
+        {formatRoutePrice(getCourierRewardKopecks(route))}
+      </span>
+    </div>
+  );
+}
+
+function DeliveryDetailDesktop({
+  customerLabel,
+  dashboardHref,
+  route,
+}: {
+  customerLabel: string | null;
+  dashboardHref: string;
+  route: Route;
+}) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
   const status = getRouteKanbanColumn(route);
   const paymentWindows = getRoutePaymentWindows(route);
   const routeDistance = route.paymentComponents?.distance;
-  const customer = findCustomerById(customers?.items ?? [], route.customerId);
-  const customerLabel = formatCustomerLabel(route.customerId, customer);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const canEdit = canAdminEditRoute(route);
   const waypoints = useMemo(
     () => sortWaypointsById(route.waypoints),
     [route.waypoints],
   );
 
-  useEffect(() => {
-    dispatch(fetchCustomers({ page: 1, limit: 100 }));
-  }, [dispatch]);
+  const onEdit = async () => {
+    setEditError(null);
+    setIsEditing(true);
+    try {
+      await startEditRoute(route, dispatch, (path) => router.push(path), {
+        isDesktop: true,
+        allowAssignedCourier: true,
+      });
+    } catch (error) {
+      setEditError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось открыть заказ на редактирование',
+      );
+    } finally {
+      setIsEditing(false);
+    }
+  };
 
   // NOTE: there is no admin "delete route" API yet, so the delete action
   // (Button danger + ConfirmModal) is intentionally not rendered.
@@ -65,10 +119,25 @@ function DeliveryDetailContent({ route }: { route: Route }) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <DetailPageHeader
+        actions={
+          canEdit ? (
+            <Button
+              disabled={isEditing}
+              onClick={() => void onEdit()}
+              size="sm"
+              variant="secondary"
+            >
+              {isEditing ? 'Открываем…' : 'Изменить'}
+            </Button>
+          ) : null
+        }
         backHref={dashboardHref}
         badge={<RouteStatusBadge status={status} />}
         title={`Доставка ${formatRouteNumber(route.id)}`}
       />
+      {editError ? (
+        <p className="shrink-0 bg-background px-4 pb-2 text-xs text-error md:px-6">{editError}</p>
+      ) : null}
 
       <PageContainer>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -182,6 +251,46 @@ function DeliveryDetailContent({ route }: { route: Route }) {
           </aside>
         </div>
       </PageContainer>
+    </div>
+  );
+}
+
+function DeliveryDetailContent({ route }: { route: Route }) {
+  const dispatch = useAppDispatch();
+  const searchParams = useSearchParams();
+  const isDesktop = useIsDesktop();
+  const dashboardHref = useMemo(
+    () => buildDashboardHrefWithFilters(searchParams),
+    [searchParams],
+  );
+  const customers = useAppSelector(selectCustomers);
+  const customer = findCustomerById(customers?.items ?? [], route.customerId);
+  const customerLabel = formatCustomerLabel(route.customerId, customer);
+
+  useEffect(() => {
+    dispatch(fetchCustomers({ page: 1, limit: 100 }));
+  }, [dispatch]);
+
+  // Mount only one tree so the map / effects are not duplicated.
+  return (
+    <div className="h-full">
+      {isDesktop ? (
+        <DeliveryDetailDesktop
+          customerLabel={customerLabel}
+          dashboardHref={dashboardHref}
+          route={route}
+        />
+      ) : (
+        <DeliveryDetailMobile
+          costFooter={<AdminCourierReward route={route} />}
+          courierSection={<AssignCourierPanel courierId={route.courierId} routeId={route.id} />}
+          dashboardHref={dashboardHref}
+          leadingCards={<AdminCustomerCard customerLabel={customerLabel} />}
+          editPolicy="admin"
+          route={route}
+          showEditAction
+        />
+      )}
     </div>
   );
 }

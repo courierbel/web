@@ -15,9 +15,10 @@ import {
   isWaypointOverdue,
 } from '@/lib/entity/route';
 import { MarkWaypointArrivalButton } from '@/lib/features/mark-waypoint-arrival';
+import { WaypointComment } from '@/lib/widgets/waypoint-comment';
 
 const ACTION_CLASS =
-  'inline-flex h-cta min-w-0 flex-1 items-center justify-center gap-2 rounded-card border border-gray-200 bg-white px-3 text-base font-bold text-gray-900';
+  'inline-flex h-cta min-w-0 flex-1 items-center justify-center gap-2 rounded-card border border-gray-200 bg-background px-3 text-base font-bold text-gray-900';
 
 function formatItemsLabel(items: ReturnType<typeof getWaypointItems>): string | null {
   if (items.length === 0) {
@@ -192,7 +193,7 @@ export function CourierCurrentStepCard({
   const overdue = isWaypointOverdue(waypoint);
 
   return (
-    <section className="rounded-card-lg border border-gray-200 bg-white p-4">
+    <section className="rounded-card-lg border border-gray-200 bg-background p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold tracking-wide text-gray-500 uppercase">
           Текущий шаг
@@ -223,11 +224,10 @@ export function CourierCurrentStepCard({
           type={waypoint.waypointType}
         />
       ) : null}
-      {waypoint.comment ? (
-        <p className="mt-3 rounded-card bg-gray-50 px-3 py-2.5 text-base leading-6 text-gray-700">
-          {waypoint.comment}
-        </p>
-      ) : null}
+      <WaypointComment
+        className="mt-3 rounded-card bg-gray-50 px-3 py-2.5 text-base leading-6 break-words text-gray-700"
+        comment={waypoint.comment}
+      />
       {phoneLabel ? (
         <p className="mt-3 text-base font-medium text-gray-700">{phoneLabel}</p>
       ) : null}

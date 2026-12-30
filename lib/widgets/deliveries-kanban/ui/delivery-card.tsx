@@ -148,7 +148,7 @@ function WaypointRow({
   ) : (
     <span
       className={`flex ${iconSize} items-center justify-center rounded-full ${
-        isPickup ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500'
+        isPickup ? 'bg-heading text-background' : 'bg-gray-100 text-gray-500'
       }`}
     >
       {isPickup ? <Building2 className={glyphSize} /> : <MapPin className={glyphSize} />}
@@ -228,7 +228,7 @@ export function DeliveryCard({ column, route, size = 'default' }: DeliveryCardPr
 
   return (
     <article
-      className={`overflow-hidden rounded-card-lg border border-gray-200 bg-white transition ${
+      className={`overflow-hidden rounded-card-lg border border-gray-200 bg-background transition ${
         variant === 'completed' ? 'opacity-90' : ''
       }`}
     >

@@ -63,7 +63,7 @@ export function LoginPage() {
           <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary">
             <Truck className="size-6 text-white" strokeWidth={2.25} />
           </div>
-          <p className="text-xl font-bold tracking-tight text-midnight">Курьеръ</p>
+          <p className="text-xl font-bold tracking-tight text-heading">Курьеръ</p>
           <h1 className="mt-5 text-2xl font-bold text-gray-900">Вход</h1>
           <p className="mt-2 text-sm text-gray-500">
             Введите телефон и пароль, чтобы продолжить

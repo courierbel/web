@@ -7,6 +7,7 @@ import type { YMapLocationRequest } from '@yandex/ymaps3-types';
 import type { CourierLocationPoint } from '@/lib/entity/courier-tracking';
 import type { Route, WaypointType } from '@/lib/entity/route';
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
+import { useResolvedTheme } from '@/lib/shared/lib/theme';
 import { useYmapsReactify } from '@/lib/shared/ui/yandex-map';
 
 import { getTrackingMapLocation } from '../lib/get-tracking-map-location';
@@ -59,6 +60,7 @@ export function CourierTrackingMap({
   routes = [],
 }: CourierTrackingMapProps) {
   const reactifiedApi = useYmapsReactify();
+  const resolvedTheme = useResolvedTheme();
   const mapPoints = useMemo(() => groupRoutesIntoMapPoints(routes), [routes]);
   const [mapLocation, setMapLocation] = useState<YMapLocationRequest>(() =>
     getTrackingMapLocation([], []),
@@ -109,8 +111,8 @@ export function CourierTrackingMap({
 
   return (
     <div className={className}>
-      <YMap location={mapLocation}>
-        <YMapDefaultSchemeLayer />
+      <YMap key={resolvedTheme} location={mapLocation} theme={resolvedTheme}>
+        <YMapDefaultSchemeLayer theme={resolvedTheme} />
         <YMapDefaultFeaturesLayer />
         {mapPoints.map((point) => {
           const { Icon, className: markerClassName, label } = getWaypointMarker(
@@ -151,7 +153,7 @@ export function CourierTrackingMap({
                 >
                   <Icon className="size-3.5" strokeWidth={2.25} />
                   {hasMultiple ? (
-                    <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-gray-900 text-2xs font-bold text-white">
+                    <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-heading text-2xs font-bold text-background">
                       {point.deliveries.length}
                     </span>
                   ) : null}

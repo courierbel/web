@@ -50,7 +50,7 @@ export function MobileBottomNav() {
         aria-label="Основная навигация"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[1000] bg-linear-to-b from-page/0 to-page px-6 pt-12 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="pointer-events-auto flex items-center rounded-full bg-white px-2 py-1.5 shadow-raised">
+        <div className="pointer-events-auto flex items-center rounded-full bg-background px-2 py-1.5 shadow-raised">
           {primaryItems.map(({ label, href, icon: Icon }) => {
             const extraHrefs =
               role === 'COURIER' ? getCourierMobileNavExtraHrefs(href) : [];

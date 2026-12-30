@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
@@ -61,10 +61,18 @@ const CHECKLIST = [
 export function RouteIntroPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const balance = useAppSelector((state) => state.user.profile?.balance ?? 0);
+  const profile = useAppSelector((state) => state.user.profile);
+  const balance = profile?.balance ?? 0;
+  const isAdmin = profile?.role === 'ADMIN';
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAdmin) {
+      router.replace(ROUTES.dashboard);
+    }
+  }, [isAdmin, router]);
 
   const onStart = async () => {
     setErrorMessage(null);
@@ -107,7 +115,7 @@ export function RouteIntroPage() {
           {STEPS.map((step) => (
             <div
               key={step.number}
-              className="flex items-center gap-3 rounded-control border border-gray-200 bg-white p-3"
+              className="flex items-center gap-3 rounded-control border border-gray-200 bg-background p-3"
             >
               <div className="flex size-11 shrink-0 items-center justify-center rounded-control bg-gray-100 text-sm font-bold text-gray-500">
                 {step.number}
@@ -123,7 +131,7 @@ export function RouteIntroPage() {
 
       <section className="space-y-2">
         <SectionTitle>Правила</SectionTitle>
-        <div className="space-y-3 rounded-card border border-gray-200 bg-white p-4">
+        <div className="space-y-3 rounded-card border border-gray-200 bg-background p-4">
           {RULES.map((rule) => {
             const Icon = rule.icon;
             return (

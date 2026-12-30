@@ -28,7 +28,7 @@ export function SectionCard({
   return (
     <div
       className={cn(
-        'overflow-hidden border border-border bg-white shadow-card',
+        'overflow-hidden border border-border bg-background shadow-card',
         size === 'lg' ? 'rounded-card-lg' : 'rounded-card',
         className,
       )}

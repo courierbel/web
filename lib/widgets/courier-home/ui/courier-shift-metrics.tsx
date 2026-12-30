@@ -77,7 +77,7 @@ export function CourierShiftMetrics({
       {items.map(({ id, label, value, icon: Icon }) => (
         <div
           key={id}
-          className="rounded-card-lg bg-white p-4 shadow-card"
+          className="rounded-card-lg bg-background p-4 shadow-card"
         >
           <div className="flex items-center gap-2 text-gray-500">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-primary-tint text-primary">
@@ -90,7 +90,7 @@ export function CourierShiftMetrics({
           {loading ? (
             <Skeleton className="mt-3 h-8 w-28" />
           ) : (
-            <p className="mt-3 text-2xl leading-none font-extrabold tracking-tight text-midnight">
+            <p className="mt-3 text-2xl leading-none font-extrabold tracking-tight text-heading">
               {value}
             </p>
           )}

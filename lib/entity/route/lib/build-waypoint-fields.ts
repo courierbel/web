@@ -9,6 +9,7 @@ export type BuildWaypointFieldsInput = {
   entrance: string;
   floor: string;
   apartment: string;
+  comment: string;
   arrivalStart: string;
   arrivalEnd: string;
 };
@@ -30,6 +31,9 @@ export function buildWaypointFields(input: BuildWaypointFieldsInput): DraftWaypo
   }
   if (input.apartment) {
     body.apartment = input.apartment;
+  }
+  if (input.comment) {
+    body.comment = input.comment;
   }
 
   return body;

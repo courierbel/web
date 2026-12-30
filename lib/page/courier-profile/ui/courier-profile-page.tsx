@@ -20,6 +20,7 @@ import {
   getCourierShiftLabel,
 } from '@/lib/entity/user';
 import { CourierShiftControls } from '@/lib/features/courier-shift-control';
+import { ThemePreferenceControl } from '@/lib/features/theme-preference';
 import { ROUTES } from '@/lib/shared/config/routes';
 import { formatPhone } from '@/lib/shared/lib/format-phone';
 import { Badge } from '@/lib/shared/ui/badge';
@@ -56,7 +57,7 @@ export function CourierProfilePage() {
               <Skeleton className="mt-2 h-8 w-28" />
               <Skeleton className="mt-3 h-4 w-40" />
             </Card>
-            <div className="overflow-hidden rounded-card border border-border bg-white shadow-card">
+            <div className="overflow-hidden rounded-card border border-border bg-background shadow-card">
               <div className="px-4 py-3.5">
                 <Skeleton className="h-4 w-40" />
               </div>
@@ -129,7 +130,7 @@ export function CourierProfilePage() {
 
         <nav
           aria-label="Разделы профиля"
-          className="overflow-hidden rounded-card border border-border bg-white shadow-card"
+          className="overflow-hidden rounded-card border border-border bg-background shadow-card"
         >
           {PROFILE_LINKS.map(({ href, label, icon: Icon }, index) => (
             <Link
@@ -145,6 +146,13 @@ export function CourierProfilePage() {
             </Link>
           ))}
         </nav>
+
+        <Card>
+          <p className="text-xs font-bold tracking-label text-gray-500 uppercase">
+            Оформление
+          </p>
+          <ThemePreferenceControl className="mt-3" />
+        </Card>
 
         <CourierShiftControls mode="end" />
 

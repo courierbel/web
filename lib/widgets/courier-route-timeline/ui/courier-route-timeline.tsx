@@ -20,6 +20,7 @@ import { ROUTES } from '@/lib/shared/config/routes';
 import { cn } from '@/lib/shared/lib/cn';
 import { EmptyState } from '@/lib/shared/ui/state';
 import { CourierCurrentStepCard } from '@/lib/widgets/courier-current-step';
+import { WaypointComment } from '@/lib/widgets/waypoint-comment';
 
 type CourierRouteTimelineProps = {
   routes: Route[];
@@ -143,7 +144,7 @@ export function CourierRouteTimeline({ routes }: CourierRouteTimelineProps) {
                   </span>
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-card border border-gray-200 bg-white p-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-card border border-gray-200 bg-background p-4">
                   <Link
                     href={ROUTES.delivery(stop.route.id)}
                     className="flex min-w-0 flex-col gap-2 transition active:opacity-95"
@@ -166,6 +167,7 @@ export function CourierRouteTimeline({ routes }: CourierRouteTimelineProps) {
                       {items.headline}
                       {items.detail !== 'Состав не указан' ? ` · ${items.detail}` : ''}
                     </p>
+                    <WaypointComment comment={stop.waypoint.comment} />
                   </Link>
 
                   <div className="mt-1 flex items-center justify-between gap-2">

@@ -43,7 +43,7 @@ export function CourierShiftMetricsSkeleton({
       aria-label="Загрузка"
       className="grid grid-cols-2 gap-3"
     >
-      <div className="rounded-card-lg bg-white p-4 shadow-card">
+      <div className="rounded-card-lg bg-background p-4 shadow-card">
         <div className="flex items-center gap-2">
           <Skeleton className="size-8" />
           <Skeleton className="h-3 w-20" />
@@ -51,7 +51,7 @@ export function CourierShiftMetricsSkeleton({
         <Skeleton className="mt-3 h-8 w-28" />
         {withCompletedCount ? <Skeleton className="mt-1.5 h-5 w-24" /> : null}
       </div>
-      <div className="rounded-card-lg bg-white p-4 shadow-card">
+      <div className="rounded-card-lg bg-background p-4 shadow-card">
         <div className="flex items-center gap-2">
           <Skeleton className="size-8" />
           <Skeleton className="h-3 w-16" />
@@ -67,7 +67,7 @@ export function CourierInProgressBannerSkeleton() {
     <div
       aria-busy="true"
       aria-label="Загрузка"
-      className="flex items-center gap-3 rounded-card-lg bg-white px-4 py-3.5 shadow-card"
+      className="flex items-center gap-3 rounded-card-lg bg-background px-4 py-3.5 shadow-card"
     >
       <div className="min-w-0 flex-1">
         <Skeleton className="h-4 w-44" />
@@ -83,7 +83,7 @@ export function CourierPreviousShiftCardSkeleton() {
     <section
       aria-busy="true"
       aria-label="Загрузка"
-      className="rounded-card-lg bg-white p-4 shadow-card"
+      className="rounded-card-lg bg-background p-4 shadow-card"
     >
       <div className="flex items-center gap-2">
         <Skeleton className="size-8" />
@@ -112,7 +112,7 @@ export function CourierOrdersWaitingSkeleton() {
     <section
       aria-busy="true"
       aria-label="Загрузка"
-      className="flex flex-col items-center rounded-card-lg bg-white px-5 py-8 text-center shadow-card"
+      className="flex flex-col items-center rounded-card-lg bg-background px-5 py-8 text-center shadow-card"
     >
       <Skeleton className="size-16 rounded-full" />
       <Skeleton className="mt-4 h-6 w-52" />
@@ -147,7 +147,7 @@ export function CourierHomePageSkeleton({
         ) : (
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
             <div className="flex min-w-0 flex-1 flex-col gap-5">
-              <section className="flex flex-col items-center rounded-card-lg bg-white px-5 py-8 shadow-card">
+              <section className="flex flex-col items-center rounded-card-lg bg-background px-5 py-8 shadow-card">
                 <Skeleton className="size-28 rounded-full" />
                 <Skeleton className="mt-5 h-8 w-56" />
                 <Skeleton className="mt-2 h-4 w-64 max-w-full" />

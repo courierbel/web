@@ -3,6 +3,7 @@
 import { MapPin, type LucideIcon } from 'lucide-react';
 
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
+import { useResolvedTheme } from '@/lib/shared/lib/theme';
 import { Badge } from '@/lib/shared/ui/badge';
 import type { AddressSelection } from '@/lib/shared/ui/address-field';
 import { useYmapsReactify } from '@/lib/shared/ui/yandex-map';
@@ -22,9 +23,10 @@ export function AddressMapPreview({
   isDefault = false,
 }: AddressMapPreviewProps) {
   const reactifiedApi = useYmapsReactify();
+  const resolvedTheme = useResolvedTheme();
 
   return (
-    <div className="overflow-hidden rounded-card border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-card border border-gray-200 bg-background">
       <div className="h-map-sm bg-gray-50">
         {!YANDEX_MAPS_API_KEY || !reactifiedApi ? (
           <div className="flex h-full items-center justify-center px-4 text-center text-sm text-gray-400">
@@ -36,13 +38,15 @@ export function AddressMapPreview({
               reactifiedApi;
             return (
               <YMap
+                key={resolvedTheme}
                 className="h-full w-full"
                 location={{
                   center: [address.coordinates.longitude, address.coordinates.latitude],
                   zoom: 16,
                 }}
+                theme={resolvedTheme}
               >
-                <YMapDefaultSchemeLayer />
+                <YMapDefaultSchemeLayer theme={resolvedTheme} />
                 <YMapDefaultFeaturesLayer />
                 <YMapMarker
                   coordinates={[address.coordinates.longitude, address.coordinates.latitude]}

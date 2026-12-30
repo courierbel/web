@@ -8,7 +8,8 @@ const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
 export const ARRIVAL_SLOT_MINUTES = 15;
-export const ARRIVAL_MIN_WINDOW_MS = 2 * HOUR_MS;
+export const ARRIVAL_MIN_WINDOW_MINUTES = 30;
+export const ARRIVAL_MIN_WINDOW_MS = ARRIVAL_MIN_WINDOW_MINUTES * MINUTE_MS;
 export const ARRIVAL_DAY_START_MINUTES = 8 * 60; // 08:00
 export const ARRIVAL_DAY_END_MINUTES = 20 * 60; // 20:00
 export const ARRIVAL_END_CAP_MINUTES = 22 * 60; // 22:00
@@ -71,18 +72,64 @@ export function formatDateOptionLabel(date: Date, now = new Date()): string {
   return `${WEEKDAYS_SHORT[date.getDay()]}, ${dayMonth}`;
 }
 
+export function isDateTimeWithinBounds(
+  value: Date,
+  minAt?: Date | null,
+  maxAt?: Date | null
+): boolean {
+  const time = value.getTime();
+  if (minAt && time < minAt.getTime()) {
+    return false;
+  }
+  if (maxAt && time > maxAt.getTime()) {
+    return false;
+  }
+  return true;
+}
+
+/** Keep slots whose local datetime on `dateKey` is inside `[minAt, maxAt]`. */
+export function filterSlotMinutes(
+  dateKey: string,
+  minutesList: number[],
+  minAt?: Date | null,
+  maxAt?: Date | null
+): number[] {
+  if (!minAt && !maxAt) {
+    return minutesList;
+  }
+
+  return minutesList.filter((minutes) =>
+    isDateTimeWithinBounds(combineDateAndMinutes(dateKey, minutes), minAt, maxAt)
+  );
+}
+
+export function resolveMinutesFromSlots(slots: number[], preferred: number | null): number | null {
+  if (slots.length === 0) {
+    return null;
+  }
+  if (preferred != null && slots.includes(preferred)) {
+    return preferred;
+  }
+  return slots[0] ?? null;
+}
+
 export function buildDateOptions(
   now = new Date(),
   count = ARRIVAL_DATE_OPTIONS_COUNT,
+  hasSlots?: (dateKey: string, now: Date) => boolean
 ): SelectOption[] {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const options: SelectOption[] = [];
   const maxScanDays = count + 7;
+  const dateHasSlots =
+    hasSlots ??
+    ((dateKey: string, currentNow: Date) =>
+      buildArrivalStartMinutes(dateKey, currentNow).length > 0);
 
   for (let index = 0; index < maxScanDays && options.length < count; index += 1) {
     const date = new Date(start.getTime() + index * DAY_MS);
     const value = toDateKey(date);
-    if (buildArrivalStartMinutes(value, now).length === 0) {
+    if (!dateHasSlots(value, now)) {
       continue;
     }
     options.push({
@@ -116,23 +163,25 @@ export function buildArrivalStartMinutes(dateKey: string, now = new Date()): num
   const day = parseDateKey(dateKey);
   const isToday = isSameLocalDay(day, now);
 
-  const minMinutes = isToday
-    ? ceilToSlotMinutes(getMinutesOfDay(now))
-    : ARRIVAL_DAY_START_MINUTES;
+  const minMinutes = isToday ? ceilToSlotMinutes(getMinutesOfDay(now)) : ARRIVAL_DAY_START_MINUTES;
 
   const slots: number[] = [];
-  for (let minutes = minMinutes; minutes <= ARRIVAL_DAY_END_MINUTES; minutes += ARRIVAL_SLOT_MINUTES) {
+  for (
+    let minutes = minMinutes;
+    minutes <= ARRIVAL_DAY_END_MINUTES;
+    minutes += ARRIVAL_SLOT_MINUTES
+  ) {
     slots.push(minutes);
   }
   return slots;
 }
 
 /**
- * End slots: not earlier than start + 2h, 15‑min step, up to 22:00
- * (or exactly start+2h if that is later).
+ * End slots: not earlier than start + 30 min, 15‑min step, up to 22:00
+ * (or exactly start+30 min if that is later).
  */
 export function buildArrivalEndMinutes(startMinutes: number): number[] {
-  const minEnd = startMinutes + ARRIVAL_MIN_WINDOW_MS / MINUTE_MS;
+  const minEnd = startMinutes + ARRIVAL_MIN_WINDOW_MINUTES;
   const first = ceilToSlotMinutes(minEnd);
   const last = Math.max(first, floorToSlotMinutes(ARRIVAL_END_CAP_MINUTES));
 
@@ -154,7 +203,7 @@ export function buildArrivalEndMinutes(startMinutes: number): number[] {
  */
 export function buildFlexibleArrivalEndMinutes(
   startMinutes: number,
-  minGapMinutes = ARRIVAL_SLOT_MINUTES,
+  minGapMinutes = ARRIVAL_SLOT_MINUTES
 ): number[] {
   const minEnd = startMinutes + Math.max(minGapMinutes, 0);
   const first = ceilToSlotMinutes(minEnd);
@@ -194,7 +243,7 @@ export function toIsoString(date: Date): string {
 export function resolveStartMinutes(
   dateKey: string,
   preferred: number | null,
-  now = new Date(),
+  now = new Date()
 ): number | null {
   const slots = buildArrivalStartMinutes(dateKey, now);
   if (slots.length === 0) {
@@ -208,7 +257,7 @@ export function resolveStartMinutes(
 
 export function resolveEndMinutes(
   startMinutes: number | null,
-  preferred: number | null,
+  preferred: number | null
 ): number | null {
   if (startMinutes == null) {
     return null;
@@ -227,7 +276,7 @@ export function resolveEndMinutes(
 export function resolveFlexibleEndMinutes(
   startMinutes: number | null,
   preferred: number | null,
-  minGapMinutes = ARRIVAL_SLOT_MINUTES,
+  minGapMinutes = ARRIVAL_SLOT_MINUTES
 ): number | null {
   if (startMinutes == null) {
     return null;
@@ -244,6 +293,9 @@ export function resolveFlexibleEndMinutes(
 }
 
 /** First day that still has start slots. */
-export function resolveInitialDateKey(now = new Date()): string {
-  return buildDateOptions(now, 1)[0]?.value ?? toDateKey(now);
+export function resolveInitialDateKey(
+  now = new Date(),
+  hasSlots?: (dateKey: string, now: Date) => boolean
+): string {
+  return buildDateOptions(now, 1, hasSlots)[0]?.value ?? toDateKey(now);
 }

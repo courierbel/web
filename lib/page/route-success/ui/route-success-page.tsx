@@ -9,6 +9,7 @@ import { Button } from '@/lib/shared/ui/button';
 export function RouteSuccessPage() {
   const searchParams = useSearchParams();
   const routeId = searchParams.get('id') ?? '—';
+  const isEdited = searchParams.get('edited') === '1';
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 py-16 text-center">
@@ -16,9 +17,13 @@ export function RouteSuccessPage() {
         <CheckCircle2 className="size-10" />
       </div>
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Доставка создана</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+          {isEdited ? 'Изменения сохранены' : 'Доставка создана'}
+        </h1>
         <p className="text-base text-gray-500">
-          Маршрут отправлен. Курьер появится, как только примет заказ.
+          {isEdited
+            ? 'Маршрут обновлён. Можно вернуться к заказу и проверить детали.'
+            : 'Маршрут отправлен. Курьер появится, как только примет заказ.'}
         </p>
         <div className="inline-flex rounded-control bg-gray-100 px-4 py-2 text-base font-bold text-gray-900">
           № {routeId}

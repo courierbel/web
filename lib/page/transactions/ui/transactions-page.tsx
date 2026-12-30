@@ -197,7 +197,7 @@ export function TransactionsPage() {
             {Array.from({ length: 5 }, (_, index) => (
               <div
                 key={index}
-                className="rounded-card border border-gray-200 bg-white p-4"
+                className="rounded-card border border-gray-200 bg-background p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">

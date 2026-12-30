@@ -38,7 +38,7 @@ export function CourierMapPointTooltip({
   return (
     <div
       ref={rootRef}
-      className="absolute bottom-full left-1/2 z-20 mb-2 w-56 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-2.5 text-left shadow-lg"
+      className="absolute bottom-full left-1/2 z-20 mb-2 w-56 -translate-x-1/2 rounded-lg border border-gray-200 bg-background p-2.5 text-left shadow-raised"
       onPointerDown={(event) => event.stopPropagation()}
     >
       <p className="px-1 text-2xs font-bold tracking-wide text-gray-400 uppercase">

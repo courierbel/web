@@ -1,25 +1,22 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowRight, Building2, Calendar, Clock, MapPin, Warehouse } from 'lucide-react';
 
+import { useAppSelector } from '@/lib/app/store/hooks';
 import {
   buildWaypointFields,
+  selectDeliveryWaypoints,
   type DraftWaypointFields,
   type Waypoint,
 } from '@/lib/entity/route';
 import type { CustomerSenderData } from '@/lib/entity/user';
 import {
-  buildArrivalEndMinutes,
-  buildArrivalStartMinutes,
-  buildDateOptions,
   combineDateAndMinutes,
+  formatDateOptionLabel,
   formatTimeLabel,
   getMinutesOfDay,
   minutesToSelectOptions,
-  resolveEndMinutes,
-  resolveInitialDateKey,
-  resolveStartMinutes,
   toDateKey,
   toIsoString,
 } from '@/lib/shared/lib/arrival-window';
@@ -37,8 +34,15 @@ import { FormField, PhoneInput, Select } from '@/lib/shared/ui/input';
 import { StickyFooter } from '@/lib/shared/ui/layout';
 import {
   AddressDetailsGrid,
+  buildConstrainedDateOptions,
   CancelWizardButton,
+  CommentField,
+  getPickupArrivalBounds,
   InfoNote,
+  listConstrainedPickupEnds,
+  listPickupStartMinutes,
+  resolveConstrainedDateKey,
+  resolveMinutesFromSlots,
   StepContextCard,
   WizardTitle,
 } from '@/lib/widgets/route-wizard-ui';
@@ -69,6 +73,7 @@ type FormDefaults = {
   entrance: string;
   floor: string;
   apartment: string;
+  comment: string;
   displayName: string;
   isDefault: boolean;
   selectedSenderId: string | null;
@@ -81,7 +86,9 @@ function senderLabel(item: CustomerSenderData): string {
   return item.displayName?.trim() || item.address?.trim() || `Адрес #${item.id}`;
 }
 
-function applySenderToFields(item: CustomerSenderData): Pick<
+function applySenderToFields(
+  item: CustomerSenderData
+): Pick<
   FormDefaults,
   'phone' | 'address' | 'entrance' | 'floor' | 'apartment' | 'displayName' | 'isDefault'
 > {
@@ -110,56 +117,91 @@ function applySenderToFields(item: CustomerSenderData): Pick<
   };
 }
 
-function buildFormDefaults(waypoint: Waypoint | null | undefined): FormDefaults {
-  const dateKey = resolveInitialDateKey();
-  const startMinutes = resolveStartMinutes(dateKey, null);
-  const endMinutes = resolveEndMinutes(startMinutes, null);
+function formatConstraintDateTime(value: Date): string {
+  return `${formatDateOptionLabel(value)}, ${formatTimeLabel(getMinutesOfDay(value))}`;
+}
+
+function findMatchingSender(
+  senderList: CustomerSenderData[],
+  address: AddressSelection | null
+): CustomerSenderData | null {
+  if (!address) {
+    return null;
+  }
+
+  return (
+    senderList.find(
+      (item) =>
+        item.address === address.address &&
+        item.latitude === address.coordinates.latitude &&
+        item.longitude === address.coordinates.longitude
+    ) ?? null
+  );
+}
+
+function buildFormDefaults(
+  waypoint: Waypoint | null | undefined,
+  nextDelivery: Waypoint | null,
+  senderList: CustomerSenderData[]
+): FormDefaults {
+  const bounds = getPickupArrivalBounds(nextDelivery);
+  const hasSlots = (dateKey: string, now: Date) =>
+    listPickupStartMinutes(dateKey, bounds, now).length > 0;
+  const preferredDateKey = waypoint?.arrivalStart
+    ? toDateKey(new Date(waypoint.arrivalStart))
+    : null;
+  const dateKey = resolveConstrainedDateKey(preferredDateKey, hasSlots);
+  const startPreferred = waypoint?.arrivalStart
+    ? getMinutesOfDay(new Date(waypoint.arrivalStart))
+    : null;
+  const endPreferred = waypoint?.arrivalEnd ? getMinutesOfDay(new Date(waypoint.arrivalEnd)) : null;
+  const startSlots = listPickupStartMinutes(dateKey, bounds);
+  const resolvedStart = resolveMinutesFromSlots(startSlots, startPreferred);
+  const endSlots = listConstrainedPickupEnds(dateKey, resolvedStart, bounds);
+  const resolvedEnd = resolveMinutesFromSlots(endSlots, endPreferred);
 
   if (waypoint) {
-    const waypointDateKey = waypoint.arrivalStart
-      ? toDateKey(new Date(waypoint.arrivalStart))
-      : dateKey;
-    const startPreferred = waypoint.arrivalStart
-      ? getMinutesOfDay(new Date(waypoint.arrivalStart))
-      : null;
-    const endPreferred = waypoint.arrivalEnd
-      ? getMinutesOfDay(new Date(waypoint.arrivalEnd))
-      : null;
-    const resolvedStart = resolveStartMinutes(waypointDateKey, startPreferred);
+    const address = {
+      address: waypoint.address,
+      coordinates: {
+        latitude: waypoint.latitude,
+        longitude: waypoint.longitude,
+      },
+    };
+    const matchedSender = findMatchingSender(senderList, address);
 
     return {
       phone: waypoint.phone ? sanitizePhoneDigits(waypoint.phone) : '',
-      address: {
-        address: waypoint.address,
-        coordinates: {
-          latitude: waypoint.latitude,
-          longitude: waypoint.longitude,
-        },
-      },
+      address,
       entrance: waypoint.entrance ?? '',
       floor: waypoint.floor ?? '',
       apartment: waypoint.apartment ?? '',
-      displayName: '',
-      isDefault: false,
-      selectedSenderId: null,
-      dateKey: waypointDateKey,
+      comment: waypoint.comment ?? '',
+      displayName: matchedSender ? senderLabel(matchedSender) : '',
+      isDefault: matchedSender?.isDefault ?? false,
+      selectedSenderId: matchedSender ? String(matchedSender.id) : null,
+      dateKey,
       arrivalStartMinutes: resolvedStart,
-      arrivalEndMinutes: resolveEndMinutes(resolvedStart, endPreferred),
+      arrivalEndMinutes: resolvedEnd,
     };
   }
 
+  const preferredSender = senderList.find((item) => item.isDefault) ?? senderList[0] ?? null;
+  const senderFields = preferredSender ? applySenderToFields(preferredSender) : null;
+
   return {
-    phone: '',
-    address: null,
-    entrance: '',
-    floor: '',
-    apartment: '',
-    displayName: '',
-    isDefault: false,
-    selectedSenderId: null,
+    phone: senderFields?.phone ?? '',
+    address: senderFields?.address ?? null,
+    entrance: senderFields?.entrance ?? '',
+    floor: senderFields?.floor ?? '',
+    apartment: senderFields?.apartment ?? '',
+    comment: '',
+    displayName: senderFields?.displayName ?? '',
+    isDefault: senderFields?.isDefault ?? false,
+    selectedSenderId: preferredSender ? String(preferredSender.id) : null,
     dateKey,
-    arrivalStartMinutes: startMinutes,
-    arrivalEndMinutes: endMinutes,
+    arrivalStartMinutes: resolvedStart,
+    arrivalEndMinutes: resolvedEnd,
   };
 }
 
@@ -174,24 +216,31 @@ export function RoutePickupForm({
   showCancel = true,
   hideStepHeader = false,
 }: RoutePickupFormProps) {
-  const [defaults] = useState<FormDefaults>(() => buildFormDefaults(initialWaypoint));
+  const deliveries = useAppSelector(selectDeliveryWaypoints);
+  const nextDelivery = deliveries[0] ?? null;
+  const bounds = useMemo(() => getPickupArrivalBounds(nextDelivery), [nextDelivery]);
+
+  const [defaults] = useState<FormDefaults>(() =>
+    buildFormDefaults(initialWaypoint, nextDelivery, senderList)
+  );
 
   const [phone, setPhone] = useState(defaults.phone);
   const [address, setAddress] = useState<AddressSelection | null>(defaults.address);
   const [entrance, setEntrance] = useState(defaults.entrance);
   const [floor, setFloor] = useState(defaults.floor);
   const [apartment, setApartment] = useState(defaults.apartment);
+  const [comment, setComment] = useState(defaults.comment);
   const [displayName, setDisplayName] = useState(defaults.displayName);
   const [isDefaultAddress, setIsDefaultAddress] = useState(defaults.isDefault);
   const [selectedSenderId, setSelectedSenderId] = useState<string | null>(
-    defaults.selectedSenderId,
+    defaults.selectedSenderId
   );
   const [dateKey, setDateKey] = useState(defaults.dateKey);
   const [arrivalStartMinutes, setArrivalStartMinutes] = useState<number | null>(
-    defaults.arrivalStartMinutes,
+    defaults.arrivalStartMinutes
   );
   const [arrivalEndMinutes, setArrivalEndMinutes] = useState<number | null>(
-    defaults.arrivalEndMinutes,
+    defaults.arrivalEndMinutes
   );
   const [formError, setFormError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -202,64 +251,40 @@ export function RoutePickupForm({
         value: String(item.id),
         label: senderLabel(item),
       })),
-    [senderList],
+    [senderList]
   );
 
-  const dateOptions = useMemo(() => buildDateOptions(), []);
-  const startOptions = useMemo(
-    () => minutesToSelectOptions(buildArrivalStartMinutes(dateKey)),
-    [dateKey],
-  );
-  const endOptions = useMemo(
+  const dateOptions = useMemo(
     () =>
-      arrivalStartMinutes == null
-        ? []
-        : minutesToSelectOptions(buildArrivalEndMinutes(arrivalStartMinutes)),
-    [arrivalStartMinutes],
+      buildConstrainedDateOptions(
+        (nextDateKey, now) => listPickupStartMinutes(nextDateKey, bounds, now).length > 0
+      ),
+    [bounds]
   );
-
-  useEffect(() => {
-    if (initialWaypoint || selectedSenderId != null || senderList.length === 0) {
-      return;
-    }
-
-    const preferred =
-      senderList.find((item) => item.isDefault) ?? senderList[0] ?? null;
-    if (!preferred) {
-      return;
-    }
-
-    if (address != null && phone.length > 0) {
-      const match = senderList.find(
-        (item) =>
-          item.address === address.address &&
-          item.latitude === address.coordinates.latitude &&
-          item.longitude === address.coordinates.longitude,
-      );
-      if (match) {
-        setSelectedSenderId(String(match.id));
-        setDisplayName(senderLabel(match));
-        setIsDefaultAddress(match.isDefault);
-        return;
-      }
-    }
-
-    if (address == null) {
-      const next = applySenderToFields(preferred);
-      setSelectedSenderId(String(preferred.id));
-      setPhone(next.phone);
-      setAddress(next.address);
-      setEntrance(next.entrance);
-      setFloor(next.floor);
-      setApartment(next.apartment);
-      setDisplayName(next.displayName);
-      setIsDefaultAddress(next.isDefault);
-    }
-  }, [address, initialWaypoint, phone.length, selectedSenderId, senderList]);
+  const selectedDateKey = dateOptions.some((option) => option.value === dateKey)
+    ? dateKey
+    : (dateOptions[0]?.value ?? dateKey);
+  const startSlots = useMemo(
+    () => listPickupStartMinutes(selectedDateKey, bounds),
+    [bounds, selectedDateKey]
+  );
+  const selectedStartMinutes = resolveMinutesFromSlots(startSlots, arrivalStartMinutes);
+  const endSlots = useMemo(
+    () => listConstrainedPickupEnds(selectedDateKey, selectedStartMinutes, bounds),
+    [bounds, selectedDateKey, selectedStartMinutes]
+  );
+  const selectedEndMinutes = resolveMinutesFromSlots(endSlots, arrivalEndMinutes);
+  const startOptions = useMemo(() => minutesToSelectOptions(startSlots), [startSlots]);
+  const endOptions = useMemo(() => minutesToSelectOptions(endSlots), [endSlots]);
 
   const setStartMinutes = (nextStart: number | null) => {
     setArrivalStartMinutes(nextStart);
-    setArrivalEndMinutes(resolveEndMinutes(nextStart, arrivalEndMinutes));
+    setArrivalEndMinutes(
+      resolveMinutesFromSlots(
+        listConstrainedPickupEnds(selectedDateKey, nextStart, bounds),
+        selectedEndMinutes
+      )
+    );
   };
 
   const onSelectSavedAddress = (id: string) => {
@@ -283,17 +308,15 @@ export function RoutePickupForm({
     address.address.trim().length > 0 &&
     isByPhoneComplete(phone) &&
     entrance.trim().length > 0 &&
-    arrivalStartMinutes != null &&
-    arrivalEndMinutes != null &&
+    floor.trim().length > 0 &&
+    apartment.trim().length > 0 &&
+    selectedStartMinutes != null &&
+    selectedEndMinutes != null &&
     !submitting &&
     !isCancelling;
 
   const handleSubmit = async () => {
-    if (
-      address == null ||
-      arrivalStartMinutes == null ||
-      arrivalEndMinutes == null
-    ) {
+    if (address == null || selectedStartMinutes == null || selectedEndMinutes == null) {
       return;
     }
 
@@ -306,9 +329,10 @@ export function RoutePickupForm({
           entrance: entrance.trim(),
           floor: floor.trim(),
           apartment: apartment.trim(),
-          arrivalStart: toIsoString(combineDateAndMinutes(dateKey, arrivalStartMinutes)),
-          arrivalEnd: toIsoString(combineDateAndMinutes(dateKey, arrivalEndMinutes)),
-        }),
+          comment: comment.trim(),
+          arrivalStart: toIsoString(combineDateAndMinutes(selectedDateKey, selectedStartMinutes)),
+          arrivalEnd: toIsoString(combineDateAndMinutes(selectedDateKey, selectedEndMinutes)),
+        })
       );
     } catch (error) {
       if (error instanceof Error && error.message) {
@@ -319,8 +343,8 @@ export function RoutePickupForm({
 
   const submitMessage = formError ?? errorMessage;
   const mapTitle = displayName.trim() || address?.address || 'Адрес забора';
-  const phoneDisplay =
-    phone.length > 0 ? formatByPhone(phone).replace('+375 ', '') : '';
+  const phoneDisplay = phone.length > 0 ? formatByPhone(phone).replace('+375 ', '') : '';
+  const nextStart = nextDelivery?.arrivalStart ? new Date(nextDelivery.arrivalStart) : null;
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -389,6 +413,8 @@ export function RoutePickupForm({
           onApartmentChange={setApartment}
         />
 
+        <CommentField value={comment} onChange={setComment} />
+
         {address ? (
           <AddressMapPreview
             address={address}
@@ -401,11 +427,7 @@ export function RoutePickupForm({
 
       <section className="space-y-3">
         <SectionTitle>Контакт отправителя</SectionTitle>
-        <FormField
-          label="Телефон"
-          required
-          hint="Курьер позвонит по этому номеру при заезде"
-        >
+        <FormField label="Телефон" required hint="Курьер позвонит по этому номеру при заезде">
           {({ id, describedBy }) => (
             <PhoneInput
               id={id}
@@ -428,11 +450,19 @@ export function RoutePickupForm({
             <Select
               id={id}
               icon={<Calendar className="size-4" />}
-              value={dateKey}
+              value={selectedDateKey}
               onChange={(event) => {
                 const nextDateKey = event.target.value;
+                const nextStartSlots = listPickupStartMinutes(nextDateKey, bounds);
+                const nextStart = resolveMinutesFromSlots(nextStartSlots, selectedStartMinutes);
                 setDateKey(nextDateKey);
-                setStartMinutes(resolveStartMinutes(nextDateKey, arrivalStartMinutes));
+                setArrivalStartMinutes(nextStart);
+                setArrivalEndMinutes(
+                  resolveMinutesFromSlots(
+                    listConstrainedPickupEnds(nextDateKey, nextStart, bounds),
+                    selectedEndMinutes
+                  )
+                );
               }}
             >
               {dateOptions.map((option) => (
@@ -450,7 +480,7 @@ export function RoutePickupForm({
               <Select
                 id={id}
                 icon={<Clock className="size-4" />}
-                value={arrivalStartMinutes ?? ''}
+                value={selectedStartMinutes ?? ''}
                 onChange={(event) => setStartMinutes(Number(event.target.value))}
               >
                 {startOptions.map((option) => (
@@ -466,8 +496,8 @@ export function RoutePickupForm({
               <Select
                 id={id}
                 icon={<Clock className="size-4" />}
-                value={arrivalEndMinutes ?? ''}
-                disabled={arrivalStartMinutes == null}
+                value={selectedEndMinutes ?? ''}
+                disabled={selectedStartMinutes == null}
                 onChange={(event) => setArrivalEndMinutes(Number(event.target.value))}
               >
                 {endOptions.map((option) => (
@@ -481,11 +511,17 @@ export function RoutePickupForm({
         </div>
 
         <InfoNote>
-          Курьер приедет один раз в этом интервале. Минимальное окно — 2 часа.
-          {arrivalStartMinutes != null && arrivalEndMinutes != null
-            ? ` Сейчас: ${formatTimeLabel(arrivalStartMinutes)}–${formatTimeLabel(arrivalEndMinutes)}.`
+          Курьер приедет один раз в этом интервале. Минимальное окно — 30 минут.
+          {selectedStartMinutes != null && selectedEndMinutes != null
+            ? ` Сейчас: ${formatTimeLabel(selectedStartMinutes)}–${formatTimeLabel(selectedEndMinutes)}.`
             : null}
         </InfoNote>
+        {nextStart ? (
+          <InfoNote>
+            Окно забора должно завершиться не позже {formatConstraintDateTime(nextStart)} — до
+            начала первой доставки.
+          </InfoNote>
+        ) : null}
       </section>
 
       {footerMode === 'sticky' ? (
@@ -508,10 +544,7 @@ export function RoutePickupForm({
           </Button>
 
           {showCancel ? (
-            <CancelWizardButton
-              disabled={submitting}
-              onCancellingChange={setIsCancelling}
-            />
+            <CancelWizardButton disabled={submitting} onCancellingChange={setIsCancelling} />
           ) : null}
         </StickyFooter>
       ) : (

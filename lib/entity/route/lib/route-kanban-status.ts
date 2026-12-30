@@ -48,6 +48,15 @@ export function getRouteKanbanColumn(route: Route): RouteKanbanColumn {
   return 'in_transit';
 }
 
+export function canCustomerEditRoute(route: Route): boolean {
+  return getRouteKanbanColumn(route) === 'waiting';
+}
+
+export function canAdminEditRoute(route: Route): boolean {
+  const status = getRouteKanbanColumn(route);
+  return status === 'waiting' || status === 'accepted' || status === 'in_transit';
+}
+
 export function groupRoutesByKanbanColumn(routes: Route[]): Record<RouteKanbanColumn, Route[]> {
   const grouped = Object.fromEntries(
     ROUTE_KANBAN_COLUMNS.map(({ id }) => [id, [] as Route[]]),

@@ -14,6 +14,7 @@ import {
 } from '@/lib/entity/route';
 import { cn } from '@/lib/shared/lib/cn';
 import { IconButton } from '@/lib/shared/ui/button';
+import { WaypointComment } from '@/lib/widgets/waypoint-comment';
 
 type WaypointTimelineItemProps = {
   isLast: boolean;
@@ -76,6 +77,11 @@ export function WaypointTimelineItem({ isLast, waypoint }: WaypointTimelineItemP
             Окно: {timeRange}
           </span>
         ) : null}
+
+        <WaypointComment
+          className="mt-3 rounded-card border border-warning/40 bg-warning-tint px-3 py-2 text-sm leading-5 font-bold break-words text-gray-900"
+          comment={waypoint.comment}
+        />
 
         {completionLabel ? (
           <p className="mt-2 text-xs font-bold text-success">

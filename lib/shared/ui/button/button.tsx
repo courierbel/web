@@ -8,11 +8,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantClass: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary text-white hover:bg-midnight disabled:opacity-50 shadow-sm',
+    'bg-primary text-white hover:bg-midnight disabled:opacity-50 shadow-card',
   secondary:
-    'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50',
+    'border border-gray-200 bg-background text-gray-700 hover:bg-gray-50 disabled:opacity-50',
   danger:
-    'border border-error/30 bg-white text-error hover:bg-error-tint disabled:opacity-50',
+    'border border-error/30 bg-background text-error hover:bg-error-tint disabled:opacity-50',
   ghost: 'bg-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50',
   tint: 'border border-primary/10 bg-primary-tint text-primary hover:bg-primary-tint/80 disabled:opacity-50',
 };

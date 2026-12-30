@@ -19,7 +19,7 @@ export function CourierOrdersWaiting({
   actionLabel,
 }: CourierOrdersWaitingProps) {
   return (
-    <section className="flex flex-col items-center rounded-card-lg bg-white px-5 py-8 text-center shadow-card">
+    <section className="flex flex-col items-center rounded-card-lg bg-background px-5 py-8 text-center shadow-card">
       <div className="flex size-16 items-center justify-center rounded-full bg-primary-tint">
         <PackageSearch className="size-7 text-primary" strokeWidth={1.75} />
       </div>

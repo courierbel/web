@@ -1,28 +1,49 @@
 import type { AppDispatch } from '@/lib/app/store';
-import { unpublishDraft, type Route } from '@/lib/entity/route';
+import {
+  beginEditingDraft,
+  canAdminEditRoute,
+  fetchAdminRouteRequest,
+  getRouteKanbanColumn,
+  unpublishDraft,
+  type Route,
+} from '@/lib/entity/route';
 import { ROUTES } from '@/lib/shared/config/routes';
 
 type StartEditRouteOptions = {
   isDesktop?: boolean;
+  allowAssignedCourier?: boolean;
 };
 
 /**
- * Unpublish a waiting route and open the wizard.
+ * Open the wizard for an existing route.
  *
- * - Desktop: opens `/delivery/new` (single-page accordion) with the summary
- *   section pre-expanded.
- * - Mobile: opens `/route/confirm` (multi-page wizard).
- *
- * Editing is blocked if a courier is already assigned.
+ * - Waiting routes are unpublished first, then edited as a draft.
+ * - Admin may also edit assigned routes (`accepted` / `in_transit`) without
+ *   unpublishing, so the courier keeps seeing the live order.
+ * - Desktop: opens `/delivery/new`.
+ * - Mobile: opens `/route/confirm`.
  */
 export async function startEditRoute(
-  route: Pick<Route, 'id' | 'courierId'>,
+  route: Route,
   dispatch: AppDispatch,
   navigate: (path: string) => void,
   options: StartEditRouteOptions = {},
 ): Promise<void> {
-  if (route.courierId != null) {
+  const status = getRouteKanbanColumn(route);
+
+  if (options.allowAssignedCourier) {
+    if (!canAdminEditRoute(route)) {
+      throw new Error('Нельзя редактировать завершённую доставку');
+    }
+  } else if (status !== 'waiting' || route.courierId != null) {
     throw new Error('Нельзя редактировать маршрут: уже назначен курьер');
+  }
+
+  if (options.allowAssignedCourier && route.courierId != null) {
+    const published = await fetchAdminRouteRequest(route.id);
+    dispatch(beginEditingDraft(published));
+    navigate(options.isDesktop ? ROUTES.routeNew : ROUTES.routeConfirm);
+    return;
   }
 
   const result = await dispatch(unpublishDraft(route.id));

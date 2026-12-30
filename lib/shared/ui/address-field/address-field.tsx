@@ -200,7 +200,7 @@ export function AddressField({
                 id={listboxId}
                 role="listbox"
                 aria-label="Подсказки адресов"
-                className="absolute top-full right-0 left-0 z-dropdown mt-1 overflow-hidden rounded-control border border-gray-200 bg-white shadow-raised"
+                className="absolute top-full right-0 left-0 z-dropdown mt-1 overflow-hidden rounded-control border border-gray-200 bg-background shadow-raised"
               >
                 {isSuggestLoading ? (
                   <div className="px-3 py-3 text-sm text-gray-500">Ищем адреса…</div>

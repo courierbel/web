@@ -41,7 +41,7 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-midnight">Последние операции</h2>
+        <h2 className="text-base font-bold text-heading">Последние операции</h2>
         <Link
           className="inline-flex items-center gap-0.5 text-sm font-bold text-primary transition hover:text-primary-dark"
           href={ROUTES.transactions}
@@ -51,7 +51,7 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
         </Link>
       </div>
 
-      <div className="overflow-hidden rounded-card border border-gray-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-card border border-gray-200 bg-background shadow-card">
         {transactions.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-gray-400">Операций пока нет</p>
         ) : (

@@ -5,6 +5,7 @@ import { Package, Warehouse, Truck, type LucideProps } from 'lucide-react';
 
 import type { RouteToZone, Waypoint } from '@/lib/entity/route';
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
+import { useResolvedTheme } from '@/lib/shared/lib/theme';
 import { useYmapsReactify } from '@/lib/shared/ui/yandex-map';
 
 import {
@@ -58,6 +59,7 @@ export function RouteMap({
   waypoints,
 }: RouteMapProps) {
   const reactifiedApi = useYmapsReactify();
+  const resolvedTheme = useResolvedTheme();
   const courierLocation = useCourierLocation(courierId);
   const pathSegments = useMemo(
     () => collectWaypointZonePaths(waypoints),
@@ -98,8 +100,8 @@ export function RouteMap({
 
   return (
     <div className={className}>
-      <YMap location={location}>
-        <YMapDefaultSchemeLayer />
+      <YMap key={resolvedTheme} location={location} theme={resolvedTheme}>
+        <YMapDefaultSchemeLayer theme={resolvedTheme} />
         <YMapDefaultFeaturesLayer />
         {pathSegments.map((segment, index) => (
           <YMapFeature

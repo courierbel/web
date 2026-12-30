@@ -1,6 +1,7 @@
 import type { YMapLocationRequest } from '@yandex/ymaps3-types';
 
 import type { LonLat, RouteToZone, Waypoint, WaypointToZone } from '@/lib/entity/route';
+import { Palette, readCssColor } from '@/lib/shared/config/palette';
 
 const DEFAULT_LOCATION: YMapLocationRequest = {
   center: [27.561831, 53.902284],
@@ -110,7 +111,9 @@ export function getRouteLineCoordinates(waypoints: Waypoint[]): [number, number]
 }
 
 export function getZoneStrokeColor(zoneName: string): string {
-  return zoneName === 'Outside' ? '#f59e0b' : '#2563eb';
+  return zoneName === 'Outside'
+    ? readCssColor('--zone-outside', Palette.zoneOutside)
+    : readCssColor('--zone-inside', Palette.zoneInside);
 }
 
 export type { WaypointToZone };

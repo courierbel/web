@@ -62,7 +62,7 @@ export function DeliveriesMobileList({ routes }: DeliveriesMobileListProps) {
                 className={`inline-flex h-control shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-bold transition ${
                   isActive
                     ? 'border-primary bg-primary text-white'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900'
+                    : 'border-gray-200 bg-background text-gray-600 hover:border-gray-300 hover:text-gray-900'
                 }`}
                 onClick={() => {
                   setActiveFilter(filter.id);

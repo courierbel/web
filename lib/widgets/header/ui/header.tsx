@@ -12,7 +12,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-header border-b border-gray-200 bg-white px-4 pt-[max(0px,env(safe-area-inset-top))] md:px-6">
+    <header className="sticky top-0 z-header border-b border-gray-200 bg-background px-4 pt-[max(0px,env(safe-area-inset-top))] md:px-6">
       <FleetStatsPanel />
     </header>
   );

@@ -5,7 +5,7 @@ export function HeroDeliveryCarouselSkeleton() {
     <section aria-busy="true" aria-label="Загрузка" className="space-y-3">
       <Skeleton className="h-5 w-40" />
       <div className="flex gap-3 overflow-hidden">
-        <div className="flex min-h-[210px] w-[min(100%,340px)] shrink-0 flex-col justify-between rounded-card-lg border-2 border-gray-200 bg-white p-5">
+        <div className="flex min-h-[210px] w-[min(100%,340px)] shrink-0 flex-col justify-between rounded-card-lg border-2 border-gray-200 bg-background p-5">
           <div className="flex items-center justify-between gap-3">
             <Skeleton className="h-6 w-16 rounded-full" />
             <Skeleton className="h-5 w-16" />
@@ -36,7 +36,7 @@ export function RecentDeliveriesSkeleton() {
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}
-            className="rounded-card border border-gray-200 bg-white p-4 shadow-card"
+            className="rounded-card border border-gray-200 bg-background p-4 shadow-card"
           >
             <div className="flex items-center gap-3">
               <Skeleton className="h-5 w-12" />
@@ -56,7 +56,7 @@ export function MetricsGridSkeleton() {
   return (
     <div aria-busy="true" aria-label="Загрузка" className="grid grid-cols-2 gap-3">
       {Array.from({ length: 2 }, (_, index) => (
-        <div key={index} className="rounded-card-lg bg-white p-3 shadow-raised">
+        <div key={index} className="rounded-card-lg bg-background p-3 shadow-raised">
           <div className="flex items-center justify-between gap-2">
             <Skeleton className="size-10" />
             <Skeleton className="h-3 w-14" />
@@ -76,7 +76,7 @@ export function RecentTransactionsSkeleton() {
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-4 w-10" />
       </div>
-      <div className="overflow-hidden rounded-card border border-gray-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-card border border-gray-200 bg-background shadow-card">
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}

@@ -26,6 +26,7 @@ import {
 } from '@/lib/entity/route';
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
 import { ROUTES } from '@/lib/shared/config/routes';
+import { useResolvedTheme } from '@/lib/shared/lib/theme';
 import { Button } from '@/lib/shared/ui/button';
 import { SectionTitle } from '@/lib/shared/ui/card';
 import { StickyFooter } from '@/lib/shared/ui/layout';
@@ -40,6 +41,7 @@ export function RouteReviewPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const reactifiedApi = useYmapsReactify();
+  const resolvedTheme = useResolvedTheme();
 
   const draft = useAppSelector(selectDraftRoute);
   const waypoint = useAppSelector(selectActiveDeliveryWaypoint);
@@ -121,7 +123,7 @@ export function RouteReviewPage() {
           <SectionTitle>Контакт получателя</SectionTitle>
           {editButton(onEditDelivery)}
         </div>
-        <div className="overflow-hidden rounded-card border border-gray-200 bg-white">
+        <div className="overflow-hidden rounded-card border border-gray-200 bg-background">
           <div className="flex items-center gap-3 p-3">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-control bg-gray-50 text-gray-500">
               <Phone className="size-5" />
@@ -141,7 +143,7 @@ export function RouteReviewPage() {
           <SectionTitle>Адрес и время</SectionTitle>
           {editButton(onEditDelivery)}
         </div>
-        <div className="overflow-hidden rounded-card border border-gray-200 bg-white">
+        <div className="overflow-hidden rounded-card border border-gray-200 bg-background">
           <div className="pointer-events-none relative h-map-md overflow-hidden bg-gray-100">
             {!YANDEX_MAPS_API_KEY || !reactifiedApi ? (
               <div className="flex h-full items-center justify-center">
@@ -158,13 +160,15 @@ export function RouteReviewPage() {
 
                 return (
                   <YMap
+                    key={resolvedTheme}
                     className="h-full w-full"
                     location={{
                       center: [waypoint.longitude, waypoint.latitude],
                       zoom: 16,
                     }}
+                    theme={resolvedTheme}
                   >
-                    <YMapDefaultSchemeLayer />
+                    <YMapDefaultSchemeLayer theme={resolvedTheme} />
                     <YMapDefaultFeaturesLayer />
                     <YMapMarker coordinates={[waypoint.longitude, waypoint.latitude]}>
                       <div className="-translate-x-1/2 -translate-y-full text-primary">
@@ -187,6 +191,9 @@ export function RouteReviewPage() {
               </SectionTitle>
               <div className="text-base font-bold text-gray-900">{addressWithFlat}</div>
               {building ? <div className="text-xs text-gray-400">{building}</div> : null}
+              {waypoint.comment?.trim() ? (
+                <div className="pt-1 text-xs text-gray-500">{waypoint.comment}</div>
+              ) : null}
             </div>
           </div>
 
@@ -220,7 +227,7 @@ export function RouteReviewPage() {
           {editButton(onEditPackage)}
         </div>
 
-        <div className="overflow-hidden rounded-card border border-gray-200 bg-white">
+        <div className="overflow-hidden rounded-card border border-gray-200 bg-background">
           {items.map((item, itemIndex) => (
             <div
               key={item.id}
@@ -258,7 +265,7 @@ export function RouteReviewPage() {
 
       <section className="space-y-2">
         <SectionTitle>Расчёт стоимости</SectionTitle>
-        <div className="overflow-hidden rounded-card-lg border-2 border-midnight bg-white">
+        <div className="overflow-hidden rounded-card-lg border-2 border-midnight bg-background">
           {paymentWindow ? (
             <>
               <div className="space-y-2 p-5">

@@ -136,7 +136,7 @@ export function AssignCourierModal({
 
         {draftCourier ? (
           <div className="flex items-center gap-3 rounded-control border border-primary/10 bg-primary-tint px-3 py-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-primary shadow-card">
               <UserRound className="size-4" />
             </div>
             <div className="min-w-0 flex-1">

@@ -26,7 +26,7 @@ export function StepContextCard({
   return (
     <section
       className={cn(
-        'space-y-3 rounded-card border-2 border-midnight bg-white p-4 shadow-card',
+        'space-y-3 rounded-card border-2 border-midnight bg-background p-4 shadow-card',
         className,
       )}
     >

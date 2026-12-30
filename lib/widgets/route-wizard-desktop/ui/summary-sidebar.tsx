@@ -19,6 +19,7 @@ type SummarySidebarProps = {
   deliveries: Waypoint[];
   totalKopecks: number;
   balanceKopecks: number;
+  showBalance?: boolean;
   isEditing: boolean;
   canPublish: boolean;
   isPublishing: boolean;
@@ -40,6 +41,7 @@ export function SummarySidebar({
   deliveries,
   totalKopecks,
   balanceKopecks,
+  showBalance = true,
   isEditing,
   canPublish,
   isPublishing,
@@ -49,7 +51,7 @@ export function SummarySidebar({
 }: SummarySidebarProps) {
   return (
     <aside className="flex w-full flex-col gap-4 lg:sticky lg:top-6 lg:max-w-[360px]">
-      <section className="space-y-3 rounded-card-lg border border-gray-200 bg-white p-4">
+      <section className="space-y-3 rounded-card-lg border border-gray-200 bg-background p-4">
         <h3 className="text-sm font-bold tracking-label text-gray-500 uppercase">
           Сводка маршрута
         </h3>
@@ -74,6 +76,9 @@ export function SummarySidebar({
               <div className="text-xs text-gray-500">
                 {formatWaypointPhone(pickup.phone)}
               </div>
+            ) : null}
+            {pickup?.comment?.trim() ? (
+              <div className="text-xs text-gray-500">{pickup.comment}</div>
             ) : null}
           </div>
         </div>
@@ -114,6 +119,9 @@ export function SummarySidebar({
                       {window ? (
                         <div className="text-xs text-gray-500">{window}</div>
                       ) : null}
+                      {delivery.comment?.trim() ? (
+                        <div className="text-xs text-gray-500">{delivery.comment}</div>
+                      ) : null}
                       <div className="mt-0.5 flex items-center gap-1 text-xs text-gray-400">
                         <Package className="size-3" />
                         {(() => {
@@ -139,6 +147,7 @@ export function SummarySidebar({
         totalKopecks={totalKopecks}
         balanceKopecks={balanceKopecks}
         compact
+        showBalance={showBalance}
       />
 
       <div className="flex flex-col gap-2">

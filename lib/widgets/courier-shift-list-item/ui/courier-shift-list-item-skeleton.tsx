@@ -2,7 +2,7 @@ import { Skeleton } from '@/lib/shared/ui/skeleton';
 
 export function CourierShiftListItemSkeleton() {
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-white p-4 shadow-card">
+    <div className="overflow-hidden rounded-card border border-border bg-background p-4 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <Skeleton className="h-4 w-24" />

@@ -256,7 +256,7 @@ function StaffTrackingPage() {
           trackedCourierIds={trackedCourierIds}
         />
         <CourierTrackingMap
-          className="h-full min-h-[320px] overflow-hidden rounded-card border border-gray-200 bg-white"
+          className="h-full min-h-[320px] overflow-hidden rounded-card border border-gray-200 bg-background"
           labelsByCourierId={labelsByCourierId}
           locations={visibleLocations}
           routes={visibleRoutes}

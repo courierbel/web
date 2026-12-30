@@ -17,7 +17,7 @@ export function RouteDistanceSection({ paymentComponents }: RouteDistanceSection
   }
 
   return (
-    <section className="space-y-2 rounded-card border border-gray-200 bg-white p-4">
+    <section className="space-y-2 rounded-card border border-gray-200 bg-background p-4">
       <SectionTitle>Дистанция маршрута</SectionTitle>
       {distance.outsideExitFee > 0 ? (
         <div className="flex items-center justify-between gap-2">

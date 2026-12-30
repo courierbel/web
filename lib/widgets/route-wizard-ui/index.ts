@@ -1,4 +1,17 @@
 export { AddressDetailsGrid } from './address-details-grid';
+export {
+  buildConstrainedDateOptions,
+  getDeliveryArrivalBounds,
+  getPickupArrivalBounds,
+  listConstrainedDeliveryEnds,
+  listConstrainedPickupEnds,
+  listDeliveryStartMinutes,
+  listPickupStartMinutes,
+  resolveConstrainedDateKey,
+  resolveMinutesFromSlots,
+  type ConstrainedArrivalBounds,
+} from './constrained-arrival';
+export { CommentField } from './comment-field';
 export { CancelWizardButton } from './cancel-wizard-button';
 export { InfoNote } from './info-note';
 export { OptionChipGroup, type OptionChipItem } from './option-chip';

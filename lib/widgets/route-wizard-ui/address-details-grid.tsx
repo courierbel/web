@@ -32,7 +32,7 @@ export function AddressDetailsGrid({
           />
         )}
       </FormField>
-      <FormField label="Этаж">
+      <FormField label="Этаж" required>
         {({ id }) => (
           <Input
             id={id}
@@ -43,7 +43,7 @@ export function AddressDetailsGrid({
           />
         )}
       </FormField>
-      <FormField label="Кв. / офис">
+      <FormField label="Кв. / офис" required>
         {({ id }) => (
           <Input
             id={id}

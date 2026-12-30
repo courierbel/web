@@ -14,6 +14,7 @@ import { formatPhone } from '@/lib/shared/lib/format-phone';
 import { Button } from '@/lib/shared/ui/button';
 import { Card, InfoRow, SectionCard } from '@/lib/shared/ui/card';
 import { DetailPageHeader, PageContainer } from '@/lib/shared/ui/layout';
+import { ThemePreferenceControl } from '@/lib/features/theme-preference';
 import { CustomerSenderDataManager } from '@/lib/widgets/customer-sender-data-manager';
 
 import { LegalDataSection } from './legal-data-section';
@@ -121,7 +122,7 @@ export function CustomerProfileMobile({ profile }: CustomerProfileMobileProps) {
 
         <nav
           aria-label="Разделы профиля"
-          className="overflow-hidden rounded-card border border-border bg-white shadow-card"
+          className="overflow-hidden rounded-card border border-border bg-background shadow-card"
         >
           {PROFILE_SECTIONS.map(({ id, label, icon: Icon }, index) => (
             <button
@@ -138,6 +139,13 @@ export function CustomerProfileMobile({ profile }: CustomerProfileMobileProps) {
             </button>
           ))}
         </nav>
+
+        <Card>
+          <p className="text-xs font-bold tracking-label text-gray-500 uppercase">
+            Оформление
+          </p>
+          <ThemePreferenceControl className="mt-3" />
+        </Card>
 
         <Button
           className="inline-flex items-center justify-center gap-2"

@@ -10,6 +10,7 @@ import type {
   PublicTrackWaypointType,
 } from '@/lib/entity/public-delivery-track';
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
+import { useResolvedTheme } from '@/lib/shared/lib/theme';
 import { useYmapsReactify } from '@/lib/shared/ui/yandex-map';
 
 import { getPublicMapLocation } from '../lib/get-public-map-location';
@@ -40,6 +41,7 @@ export function PublicDeliveryMap({
   waypoints,
 }: PublicDeliveryMapProps) {
   const reactifiedApi = useYmapsReactify();
+  const resolvedTheme = useResolvedTheme();
   const [mapLocation, setMapLocation] = useState<YMapLocationRequest>(() =>
     getPublicMapLocation(waypoints, null),
   );
@@ -87,8 +89,8 @@ export function PublicDeliveryMap({
 
   return (
     <div className={className}>
-      <YMap location={mapLocation}>
-        <YMapDefaultSchemeLayer />
+      <YMap key={resolvedTheme} location={mapLocation} theme={resolvedTheme}>
+        <YMapDefaultSchemeLayer theme={resolvedTheme} />
         <YMapDefaultFeaturesLayer />
         {waypoints.map((waypoint) => (
           <YMapMarker
@@ -97,7 +99,7 @@ export function PublicDeliveryMap({
           >
             <div
               aria-label={waypoint.waypointType ?? 'Точка'}
-              className={`flex size-8 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-2 border-white text-white shadow-lg ${getPinClass(waypoint.waypointType)}`}
+              className={`flex size-8 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-2 border-white text-white shadow-raised ${getPinClass(waypoint.waypointType)}`}
             >
               <MapPin className="size-4" strokeWidth={2.5} />
             </div>
@@ -111,7 +113,7 @@ export function PublicDeliveryMap({
           >
             <div
               aria-label="Курьер"
-              className="flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-lg"
+              className="flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-raised"
             >
               <Truck className="size-4" strokeWidth={2.5} />
             </div>

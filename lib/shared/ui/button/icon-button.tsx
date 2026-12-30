@@ -38,7 +38,7 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   const classes = cn(
-    'inline-flex shrink-0 items-center justify-center rounded-control border border-gray-200 bg-white text-gray-500 transition hover:bg-gray-50 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex shrink-0 items-center justify-center rounded-control border border-gray-200 bg-background text-gray-500 transition hover:bg-gray-50 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50',
     sizeClass[size],
     className,
   );

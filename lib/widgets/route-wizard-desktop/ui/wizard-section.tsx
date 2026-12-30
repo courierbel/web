@@ -51,7 +51,7 @@ export function WizardSection({
   return (
     <section
       className={cn(
-        'overflow-hidden rounded-card-lg border bg-white transition',
+        'overflow-hidden rounded-card-lg border bg-background transition',
         isExpanded ? 'border-primary shadow-card' : 'border-gray-200',
         isDisabled ? 'opacity-60' : null,
       )}
@@ -59,7 +59,7 @@ export function WizardSection({
       <div
         className={cn(
           'flex items-stretch gap-0',
-          isExpanded ? 'bg-primary-tint/40' : 'bg-white',
+          isExpanded ? 'bg-primary-tint/40' : 'bg-background',
         )}
       >
         <button

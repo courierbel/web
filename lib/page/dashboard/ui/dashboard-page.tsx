@@ -162,7 +162,7 @@ function DashboardPageContent() {
             </>
           )
         ) : (
-          <section className="rounded-card border border-gray-200 bg-white p-6 shadow-card">
+          <section className="rounded-card border border-gray-200 bg-background p-6 shadow-card">
             <h2 className="text-lg font-normal text-gray-900">Обзор</h2>
             <p className="mt-2 text-sm text-gray-500">
               Здесь будет основной контент приложения.

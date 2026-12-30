@@ -23,7 +23,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         className={cn(
-          'h-control w-full appearance-none rounded-control border border-gray-200 bg-white py-2 text-base text-gray-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-gray-50 disabled:text-gray-500 md:text-sm',
+          'h-control w-full appearance-none rounded-control border border-gray-200 bg-background py-2 text-base text-gray-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-gray-50 disabled:text-gray-500 md:text-sm',
           icon ? 'pr-9 pl-10' : 'pr-9 pl-3',
           invalid && 'border-error focus:border-error focus:ring-error/20',
           className,

@@ -10,7 +10,7 @@ export function DataTable({ className, children, ...props }: DataTableProps) {
   return (
     <div
       className={cn(
-        'h-full min-h-0 overflow-auto rounded-card border border-gray-200 bg-white shadow-card',
+        'h-full min-h-0 overflow-auto rounded-card border border-gray-200 bg-background shadow-card',
         className,
       )}
       {...props}

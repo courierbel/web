@@ -26,6 +26,8 @@ export function RoutePickupPage() {
   const draftId = useAppSelector(selectDraftRouteId);
   const pickupWaypoint = useAppSelector(selectPickupWaypoint);
   const pickupWaypointId = useAppSelector(selectPickupWaypointId);
+  const profile = useAppSelector((state) => state.user.profile);
+  const isAdmin = profile?.role === 'ADMIN';
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -33,6 +35,10 @@ export function RoutePickupPage() {
   const [isSenderReady, setIsSenderReady] = useState(false);
 
   useEffect(() => {
+    if (!profile || isAdmin) {
+      return;
+    }
+
     let cancelled = false;
 
     void (async () => {
@@ -56,7 +62,7 @@ export function RoutePickupPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isAdmin, profile]);
 
   const onSubmit = async (body: DraftWaypointFields) => {
     if (draftId == null) {
@@ -108,7 +114,7 @@ export function RoutePickupPage() {
     );
   }
 
-  if (!isSenderReady) {
+  if (!profile || (!isAdmin && !isSenderReady)) {
     return (
       <div className="flex flex-1 items-center justify-center text-sm text-gray-500">
         Загрузка адресов отправителя…
@@ -119,7 +125,7 @@ export function RoutePickupPage() {
   return (
     <RoutePickupForm
       initialWaypoint={pickupWaypoint}
-      senderList={senderList}
+      senderList={isAdmin ? [] : senderList}
       submitting={submitting}
       errorMessage={errorMessage}
       onSubmit={onSubmit}

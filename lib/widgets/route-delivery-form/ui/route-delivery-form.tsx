@@ -14,22 +14,21 @@ import {
 import { useAppSelector } from '@/lib/app/store/hooks';
 import {
   buildWaypointFields,
+  getDeliveryWindowMinutes,
+  getDeliveryWindowPriceKopecks,
+  isExactWaypointArrival,
   selectActiveDeliveryNumber,
   selectDeliveryWaypoints,
+  selectPickupWaypoint,
   type DraftWaypointFields,
   type Waypoint,
 } from '@/lib/entity/route';
 import {
-  buildArrivalStartMinutes,
-  buildDateOptions,
-  buildFlexibleArrivalEndMinutes,
   combineDateAndMinutes,
+  formatDateOptionLabel,
   formatTimeLabel,
   getMinutesOfDay,
   minutesToSelectOptions,
-  resolveFlexibleEndMinutes,
-  resolveInitialDateKey,
-  resolveStartMinutes,
   toDateKey,
   toIsoString,
 } from '@/lib/shared/lib/arrival-window';
@@ -48,10 +47,17 @@ import { StickyFooter } from '@/lib/shared/ui/layout';
 import {
   AddressDetailsGrid,
   CancelWizardButton,
+  CommentField,
+  getDeliveryArrivalBounds,
   InfoNote,
+  listConstrainedDeliveryEnds,
+  listDeliveryStartMinutes,
   OptionChipGroup,
+  resolveConstrainedDateKey,
+  resolveMinutesFromSlots,
   StepContextCard,
   WizardTitle,
+  buildConstrainedDateOptions,
   type OptionChipItem,
 } from '@/lib/widgets/route-wizard-ui';
 
@@ -82,6 +88,7 @@ type FormDefaults = {
   entrance: string;
   floor: string;
   apartment: string;
+  comment: string;
   dateKey: string;
   arrivalStartMinutes: number | null;
   arrivalEndMinutes: number | null;
@@ -95,10 +102,7 @@ const ARRIVAL_MODE_OPTIONS: readonly OptionChipItem<ArrivalTimeMode>[] = [
   { value: 'exact', label: 'Точное время', icon: Clock },
 ];
 
-function isExactArrivalWindow(
-  startMinutes: number | null,
-  endMinutes: number | null,
-): boolean {
+function isExactArrivalWindow(startMinutes: number | null, endMinutes: number | null): boolean {
   return startMinutes != null && endMinutes != null && startMinutes === endMinutes;
 }
 
@@ -125,24 +129,92 @@ function remainingDeliveriesHint(remaining: number): string {
   return `Вы можете добавить ещё до ${remaining}-х доставок позже`;
 }
 
-function buildFormDefaults(waypoint: Waypoint | null | undefined): FormDefaults {
-  const dateKey = resolveInitialDateKey();
-  const startMinutes = resolveStartMinutes(dateKey, null);
-  const endMinutes = resolveFlexibleEndMinutes(startMinutes, null);
+function formatConstraintDateTime(value: Date): string {
+  return `${formatDateOptionLabel(value)}, ${formatTimeLabel(getMinutesOfDay(value))}`;
+}
+
+function previousWindowHint(previous: Waypoint | null): string | null {
+  if (!previous?.arrivalStart) {
+    return null;
+  }
+
+  const minStart = getDeliveryArrivalBounds({
+    previous,
+    next: null,
+    exact: false,
+  }).minStartAt;
+  if (!minStart) {
+    return null;
+  }
+
+  if (isExactWaypointArrival(previous)) {
+    return `Начало не раньше ${formatConstraintDateTime(minStart)} — минимум через час после точного времени предыдущей точки.`;
+  }
+
+  return `Окно не раньше ${formatConstraintDateTime(minStart)} — после завершения предыдущей точки.`;
+}
+
+function formatWindowPriceByn(windowMinutes: number): string {
+  return `${getDeliveryWindowPriceKopecks(windowMinutes) / 100} BYN`;
+}
+
+function neighborWaypoints(
+  initialWaypoint: Waypoint | null | undefined,
+  pickup: Waypoint | null,
+  deliveries: Waypoint[]
+): { previous: Waypoint | null; next: Waypoint | null } {
+  if (!initialWaypoint) {
+    return {
+      previous: deliveries[deliveries.length - 1] ?? pickup,
+      next: null,
+    };
+  }
+
+  const index = deliveries.findIndex((delivery) => delivery.id === initialWaypoint.id);
+  if (index < 0) {
+    return {
+      previous: deliveries[deliveries.length - 1] ?? pickup,
+      next: null,
+    };
+  }
+
+  return {
+    previous: index === 0 ? pickup : (deliveries[index - 1] ?? pickup),
+    next: deliveries[index + 1] ?? null,
+  };
+}
+
+function buildFormDefaults(
+  waypoint: Waypoint | null | undefined,
+  previous: Waypoint | null,
+  next: Waypoint | null
+): FormDefaults {
+  const waypointStartPreferred = waypoint?.arrivalStart
+    ? getMinutesOfDay(new Date(waypoint.arrivalStart))
+    : null;
+  const waypointEndPreferred = waypoint?.arrivalEnd
+    ? getMinutesOfDay(new Date(waypoint.arrivalEnd))
+    : null;
+  const exact = isExactArrivalWindow(waypointStartPreferred, waypointEndPreferred);
+  const bounds = getDeliveryArrivalBounds({ previous, next, exact });
+  const hasSlots = (dateKey: string, now: Date) =>
+    listDeliveryStartMinutes(dateKey, bounds, exact, now).length > 0;
+  const preferredDateKey = waypoint?.arrivalStart
+    ? toDateKey(new Date(waypoint.arrivalStart))
+    : null;
+  const dateKey = resolveConstrainedDateKey(preferredDateKey, hasSlots);
+  const startSlots = listDeliveryStartMinutes(dateKey, bounds, exact);
+  const resolvedStart = resolveMinutesFromSlots(startSlots, waypointStartPreferred);
+  const endSlots = exact
+    ? resolvedStart != null
+      ? [resolvedStart]
+      : []
+    : listConstrainedDeliveryEnds(dateKey, resolvedStart, bounds);
+  const resolvedEnd = exact
+    ? resolvedStart
+    : resolveMinutesFromSlots(endSlots, waypointEndPreferred);
 
   if (waypoint) {
-    const waypointDateKey = waypoint.arrivalStart
-      ? toDateKey(new Date(waypoint.arrivalStart))
-      : dateKey;
-    const startPreferred = waypoint.arrivalStart
-      ? getMinutesOfDay(new Date(waypoint.arrivalStart))
-      : null;
-    const endPreferred = waypoint.arrivalEnd
-      ? getMinutesOfDay(new Date(waypoint.arrivalEnd))
-      : null;
-    const resolvedStart = resolveStartMinutes(waypointDateKey, startPreferred);
-    const exact = isExactArrivalWindow(startPreferred, endPreferred);
-
     return {
       phone: waypoint.phone ? sanitizePhoneDigits(waypoint.phone) : '',
       address: {
@@ -155,11 +227,10 @@ function buildFormDefaults(waypoint: Waypoint | null | undefined): FormDefaults 
       entrance: waypoint.entrance ?? '',
       floor: waypoint.floor ?? '',
       apartment: waypoint.apartment ?? '',
-      dateKey: waypointDateKey,
+      comment: waypoint.comment ?? '',
+      dateKey,
       arrivalStartMinutes: resolvedStart,
-      arrivalEndMinutes: exact
-        ? resolvedStart
-        : resolveFlexibleEndMinutes(resolvedStart, endPreferred),
+      arrivalEndMinutes: resolvedEnd,
       arrivalTimeMode: exact ? 'exact' : 'interval',
     };
   }
@@ -170,9 +241,10 @@ function buildFormDefaults(waypoint: Waypoint | null | undefined): FormDefaults 
     entrance: '',
     floor: '',
     apartment: '',
+    comment: '',
     dateKey,
-    arrivalStartMinutes: startMinutes,
-    arrivalEndMinutes: endMinutes,
+    arrivalStartMinutes: resolvedStart,
+    arrivalEndMinutes: resolvedEnd,
     arrivalTimeMode: 'interval',
   };
 }
@@ -187,59 +259,98 @@ export function RouteDeliveryForm({
   showCancel = true,
   hideStepHeader = false,
 }: RouteDeliveryFormProps) {
+  const pickup = useAppSelector(selectPickupWaypoint);
   const deliveries = useAppSelector(selectDeliveryWaypoints);
   const activeDeliveryNumber = useAppSelector(selectActiveDeliveryNumber);
 
-  const deliveryNumber =
-    activeDeliveryNumber > 0 ? activeDeliveryNumber : deliveries.length + 1;
+  const deliveryNumber = activeDeliveryNumber > 0 ? activeDeliveryNumber : deliveries.length + 1;
   const remainingDeliveries = Math.max(0, MAX_DELIVERIES - deliveryNumber);
+  const neighbors = neighborWaypoints(initialWaypoint, pickup, deliveries);
 
-  const [defaults] = useState<FormDefaults>(() => buildFormDefaults(initialWaypoint));
+  const [defaults] = useState<FormDefaults>(() =>
+    buildFormDefaults(initialWaypoint, neighbors.previous, neighbors.next)
+  );
 
   const [phone, setPhone] = useState(defaults.phone);
   const [address, setAddress] = useState<AddressSelection | null>(defaults.address);
   const [entrance, setEntrance] = useState(defaults.entrance);
   const [floor, setFloor] = useState(defaults.floor);
   const [apartment, setApartment] = useState(defaults.apartment);
+  const [comment, setComment] = useState(defaults.comment);
   const [dateKey, setDateKey] = useState(defaults.dateKey);
   const [arrivalStartMinutes, setArrivalStartMinutes] = useState<number | null>(
-    defaults.arrivalStartMinutes,
+    defaults.arrivalStartMinutes
   );
   const [arrivalEndMinutes, setArrivalEndMinutes] = useState<number | null>(
-    defaults.arrivalEndMinutes,
+    defaults.arrivalEndMinutes
   );
-  const [arrivalTimeMode, setArrivalTimeMode] = useState<ArrivalTimeMode>(
-    defaults.arrivalTimeMode,
-  );
+  const [arrivalTimeMode, setArrivalTimeMode] = useState<ArrivalTimeMode>(defaults.arrivalTimeMode);
   const [formError, setFormError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
   const isBusy = submitting || isSaving;
-
-  const dateOptions = useMemo(() => buildDateOptions(), []);
-  const startOptions = useMemo(
-    () => minutesToSelectOptions(buildArrivalStartMinutes(dateKey)),
-    [dateKey],
-  );
-  const endOptions = useMemo(
+  const isExact = arrivalTimeMode === 'exact';
+  const bounds = useMemo(
     () =>
-      arrivalStartMinutes == null
-        ? []
-        : minutesToSelectOptions(buildFlexibleArrivalEndMinutes(arrivalStartMinutes)),
-    [arrivalStartMinutes],
+      getDeliveryArrivalBounds({
+        previous: neighbors.previous,
+        next: neighbors.next,
+        exact: isExact,
+      }),
+    [isExact, neighbors.next, neighbors.previous]
   );
+
+  const dateOptions = useMemo(
+    () =>
+      buildConstrainedDateOptions(
+        (nextDateKey, now) => listDeliveryStartMinutes(nextDateKey, bounds, isExact, now).length > 0
+      ),
+    [bounds, isExact]
+  );
+  const selectedDateKey = dateOptions.some((option) => option.value === dateKey)
+    ? dateKey
+    : (dateOptions[0]?.value ?? dateKey);
+  const startSlots = useMemo(
+    () => listDeliveryStartMinutes(selectedDateKey, bounds, isExact),
+    [bounds, isExact, selectedDateKey]
+  );
+  const startOptions = useMemo(() => minutesToSelectOptions(startSlots), [startSlots]);
+  const selectedStartMinutes = resolveMinutesFromSlots(startSlots, arrivalStartMinutes);
+  const selectedEndSlots = useMemo(
+    () =>
+      isExact
+        ? selectedStartMinutes != null
+          ? [selectedStartMinutes]
+          : []
+        : listConstrainedDeliveryEnds(selectedDateKey, selectedStartMinutes, bounds),
+    [bounds, isExact, selectedDateKey, selectedStartMinutes]
+  );
+  const selectedEndMinutes = isExact
+    ? selectedStartMinutes
+    : resolveMinutesFromSlots(selectedEndSlots, arrivalEndMinutes);
+  const endOptions = useMemo(() => minutesToSelectOptions(selectedEndSlots), [selectedEndSlots]);
 
   const applyArrivalMode = (mode: ArrivalTimeMode) => {
+    const nextExact = mode === 'exact';
+    const nextBounds = getDeliveryArrivalBounds({
+      previous: neighbors.previous,
+      next: neighbors.next,
+      exact: nextExact,
+    });
+    const nextStartSlots = listDeliveryStartMinutes(selectedDateKey, nextBounds, nextExact);
+    const nextStart = resolveMinutesFromSlots(nextStartSlots, selectedStartMinutes);
     setArrivalTimeMode(mode);
-    if (mode === 'exact') {
-      if (arrivalStartMinutes != null) {
-        setArrivalEndMinutes(arrivalStartMinutes);
-      }
-      return;
-    }
-    setArrivalEndMinutes(resolveFlexibleEndMinutes(arrivalStartMinutes, null));
+    setArrivalStartMinutes(nextStart);
+    setArrivalEndMinutes(
+      nextExact
+        ? nextStart
+        : resolveMinutesFromSlots(
+            listConstrainedDeliveryEnds(selectedDateKey, nextStart, nextBounds),
+            selectedEndMinutes
+          )
+    );
   };
 
   const setStartMinutes = (nextStart: number | null) => {
@@ -248,30 +359,37 @@ export function RouteDeliveryForm({
       setArrivalEndMinutes(nextStart);
       return;
     }
-    setArrivalEndMinutes(resolveFlexibleEndMinutes(nextStart, arrivalEndMinutes));
+    setArrivalEndMinutes(
+      resolveMinutesFromSlots(
+        listConstrainedDeliveryEnds(selectedDateKey, nextStart, bounds),
+        selectedEndMinutes
+      )
+    );
   };
+
+  const selectedWindowMinutes =
+    selectedStartMinutes != null && selectedEndMinutes != null
+      ? getDeliveryWindowMinutes(selectedStartMinutes, selectedEndMinutes)
+      : null;
 
   const canSubmit =
     address != null &&
     address.address.trim().length > 0 &&
     isByPhoneComplete(phone) &&
     entrance.trim().length > 0 &&
-    arrivalStartMinutes != null &&
-    arrivalEndMinutes != null &&
+    floor.trim().length > 0 &&
+    apartment.trim().length > 0 &&
+    selectedStartMinutes != null &&
+    selectedEndMinutes != null &&
     !isBusy &&
     !isCancelling;
 
   const handleSubmit = async () => {
-    if (
-      address == null ||
-      arrivalStartMinutes == null ||
-      arrivalEndMinutes == null
-    ) {
+    if (address == null || selectedStartMinutes == null || selectedEndMinutes == null) {
       return;
     }
 
-    const endMinutes =
-      arrivalTimeMode === 'exact' ? arrivalStartMinutes : arrivalEndMinutes;
+    const endMinutes = selectedEndMinutes;
 
     setFormError(null);
     setSavedNotice(false);
@@ -284,9 +402,10 @@ export function RouteDeliveryForm({
           entrance: entrance.trim(),
           floor: floor.trim(),
           apartment: apartment.trim(),
-          arrivalStart: toIsoString(combineDateAndMinutes(dateKey, arrivalStartMinutes)),
-          arrivalEnd: toIsoString(combineDateAndMinutes(dateKey, endMinutes)),
-        }),
+          comment: comment.trim(),
+          arrivalStart: toIsoString(combineDateAndMinutes(selectedDateKey, selectedStartMinutes)),
+          arrivalEnd: toIsoString(combineDateAndMinutes(selectedDateKey, endMinutes)),
+        })
       );
       setSavedNotice(true);
     } catch (error) {
@@ -300,8 +419,9 @@ export function RouteDeliveryForm({
 
   const submitMessage = formError ?? errorMessage;
   const mapTitle = address?.address || 'Адрес доставки';
-  const phoneDisplay =
-    phone.length > 0 ? formatByPhone(phone).replace('+375 ', '') : '';
+  const phoneDisplay = phone.length > 0 ? formatByPhone(phone).replace('+375 ', '') : '';
+  const constraintHint = previousWindowHint(neighbors.previous);
+  const nextStart = neighbors.next?.arrivalStart ? new Date(neighbors.next.arrivalStart) : null;
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -366,18 +486,14 @@ export function RouteDeliveryForm({
           onApartmentChange={setApartment}
         />
 
-        {address ? (
-          <AddressMapPreview address={address} title={mapTitle} icon={Package} />
-        ) : null}
+        <CommentField value={comment} onChange={setComment} />
+
+        {address ? <AddressMapPreview address={address} title={mapTitle} icon={Package} /> : null}
       </section>
 
       <section className="space-y-3">
         <SectionTitle>Контакт получателя</SectionTitle>
-        <FormField
-          label="Телефон"
-          required
-          hint="Курьер позвонит по этому номеру при доставке"
-        >
+        <FormField label="Телефон" required hint="Курьер позвонит по этому номеру при доставке">
           {({ id, describedBy }) => (
             <PhoneInput
               id={id}
@@ -407,11 +523,21 @@ export function RouteDeliveryForm({
             <Select
               id={id}
               icon={<Calendar className="size-4" />}
-              value={dateKey}
+              value={selectedDateKey}
               onChange={(event) => {
                 const nextDateKey = event.target.value;
+                const nextStartSlots = listDeliveryStartMinutes(nextDateKey, bounds, isExact);
+                const nextStart = resolveMinutesFromSlots(nextStartSlots, selectedStartMinutes);
                 setDateKey(nextDateKey);
-                setStartMinutes(resolveStartMinutes(nextDateKey, arrivalStartMinutes));
+                setArrivalStartMinutes(nextStart);
+                setArrivalEndMinutes(
+                  isExact
+                    ? nextStart
+                    : resolveMinutesFromSlots(
+                        listConstrainedDeliveryEnds(nextDateKey, nextStart, bounds),
+                        selectedEndMinutes
+                      )
+                );
               }}
             >
               {dateOptions.map((option) => (
@@ -429,7 +555,7 @@ export function RouteDeliveryForm({
               <Select
                 id={id}
                 icon={<Clock className="size-4" />}
-                value={arrivalStartMinutes ?? ''}
+                value={selectedStartMinutes ?? ''}
                 onChange={(event) => setStartMinutes(Number(event.target.value))}
               >
                 {startOptions.map((option) => (
@@ -447,7 +573,7 @@ export function RouteDeliveryForm({
                 <Select
                   id={id}
                   icon={<Clock className="size-4" />}
-                  value={arrivalStartMinutes ?? ''}
+                  value={selectedStartMinutes ?? ''}
                   onChange={(event) => setStartMinutes(Number(event.target.value))}
                 >
                   {startOptions.map((option) => (
@@ -463,8 +589,8 @@ export function RouteDeliveryForm({
                 <Select
                   id={id}
                   icon={<Clock className="size-4" />}
-                  value={arrivalEndMinutes ?? ''}
-                  disabled={arrivalStartMinutes == null}
+                  value={selectedEndMinutes ?? ''}
+                  disabled={selectedStartMinutes == null}
                   onChange={(event) => setArrivalEndMinutes(Number(event.target.value))}
                 >
                   {endOptions.map((option) => (
@@ -478,25 +604,34 @@ export function RouteDeliveryForm({
           </div>
         )}
 
+        {constraintHint ? <InfoNote>{constraintHint}</InfoNote> : null}
+        {nextStart ? (
+          <InfoNote>
+            {arrivalTimeMode === 'exact'
+              ? `Точное время должно быть минимум за час до следующей точки (${formatConstraintDateTime(nextStart)}).`
+              : `Окно должно завершиться не позже ${formatConstraintDateTime(nextStart)} — до начала следующей точки.`}
+          </InfoNote>
+        ) : null}
+
         <InfoNote icon={null} className="flex-col gap-1.5 py-3">
           <div className="text-xs font-bold tracking-label text-gray-900 uppercase">
             Тариф по окну
           </div>
           <p className="text-sm text-gray-600">
-            Временное окно 0 (0–59) минут: базовая стоимость 30 BYN + доп. услуги
+            Точное время или окно до 59 минут: базовая стоимость 30 BYN + доп. услуги
           </p>
           <p className="text-sm text-gray-600">
-            Временное окно 60 (60–120) минут: базовая стоимость 20 BYN + доп. услуги
+            Временное окно 60–119 минут: базовая стоимость 25 BYN + доп. услуги
           </p>
           <p className="text-sm text-gray-600">
-            Временное окно 120 (120–любое) минут: базовая стоимость 15 BYN + доп. услуги
+            Временное окно 120–179 минут: базовая стоимость 20 BYN + доп. услуги
           </p>
-          {arrivalStartMinutes != null && arrivalEndMinutes != null ? (
+          <p className="text-sm text-gray-600">
+            Временное окно от 180 минут: базовая стоимость 15 BYN + доп. услуги
+          </p>
+          {selectedWindowMinutes != null ? (
             <p className="pt-1 text-sm font-bold text-primary">
-              Выбрано:{' '}
-              {arrivalTimeMode === 'exact'
-                ? formatTimeLabel(arrivalStartMinutes)
-                : `${formatTimeLabel(arrivalStartMinutes)}–${formatTimeLabel(arrivalEndMinutes)}`}
+              Стоимость этого окна: {formatWindowPriceByn(selectedWindowMinutes)} + доп. услуги
             </p>
           ) : null}
         </InfoNote>
@@ -530,10 +665,7 @@ export function RouteDeliveryForm({
           </Button>
 
           {showCancel ? (
-            <CancelWizardButton
-              disabled={isBusy}
-              onCancellingChange={setIsCancelling}
-            />
+            <CancelWizardButton disabled={isBusy} onCancellingChange={setIsCancelling} />
           ) : null}
         </StickyFooter>
       ) : (

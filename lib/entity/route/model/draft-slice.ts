@@ -36,6 +36,13 @@ const draftRouteSlice = createSlice({
     setDraft(state, action: PayloadAction<Route>) {
       state.draft = action.payload;
     },
+    beginEditingDraft(state, action: PayloadAction<Route>) {
+      state.draft = action.payload;
+      state.activeDeliveryWaypointId = null;
+      state.isEditing = true;
+      state.status = 'succeeded';
+      state.error = null;
+    },
     setActiveDeliveryWaypointId(state, action: PayloadAction<number | null>) {
       state.activeDeliveryWaypointId = action.payload;
     },
@@ -199,6 +206,11 @@ const draftRouteSlice = createSlice({
   },
 });
 
-export const { setDraft, setActiveDeliveryWaypointId, clearDraft, clearDraftError } =
-  draftRouteSlice.actions;
+export const {
+  setDraft,
+  beginEditingDraft,
+  setActiveDeliveryWaypointId,
+  clearDraft,
+  clearDraftError,
+} = draftRouteSlice.actions;
 export const draftRouteReducer = draftRouteSlice.reducer;

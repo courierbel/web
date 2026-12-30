@@ -21,7 +21,7 @@ function RecentDeliveryCard({ route }: { route: Route }) {
 
   return (
     <Link
-      className="block rounded-card border border-gray-200 bg-white p-4 shadow-card transition hover:border-gray-300 hover:shadow-raised"
+      className="block rounded-card border border-gray-200 bg-background p-4 shadow-card transition hover:border-gray-300 hover:shadow-raised"
       href={ROUTES.delivery(route.id)}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -57,7 +57,7 @@ export function RecentDeliveries({ routes }: RecentDeliveriesProps) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-midnight">Последние доставки</h2>
+        <h2 className="text-base font-bold text-heading">Последние доставки</h2>
         <Link
           className="inline-flex items-center gap-0.5 text-sm font-bold text-primary transition hover:text-primary-dark"
           href={ROUTES.history}
@@ -68,7 +68,7 @@ export function RecentDeliveries({ routes }: RecentDeliveriesProps) {
       </div>
 
       {routes.length === 0 ? (
-        <div className="rounded-card border border-dashed border-gray-200 bg-white/60 px-4 py-8 text-center text-sm text-gray-400">
+        <div className="rounded-card border border-dashed border-gray-200 bg-background/60 px-4 py-8 text-center text-sm text-gray-400">
           Пока нет завершённых доставок
         </div>
       ) : (

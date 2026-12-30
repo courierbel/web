@@ -143,7 +143,7 @@ function ProgressTracker({ status }: { status: PublicTrackStatus }) {
                     ? 'border-success bg-success text-white'
                     : isCurrent
                       ? 'border-primary bg-primary text-white'
-                      : 'border-gray-200 bg-white'
+                      : 'border-gray-200 bg-background'
                 }`}
               >
                 {isDone ? (
@@ -154,7 +154,7 @@ function ProgressTracker({ status }: { status: PublicTrackStatus }) {
               </div>
               <p
                 className={`mt-2 text-center text-2xs font-bold tracking-label uppercase ${
-                  isDone || isCurrent ? 'text-midnight' : 'text-gray-400'
+                  isDone || isCurrent ? 'text-heading' : 'text-gray-400'
                 }`}
               >
                 {step.label}
@@ -306,9 +306,9 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
   if (status === 'failed' || !track || !trackStatus) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-gray-100 px-4">
-        <div className="w-full max-w-md rounded-card-lg bg-white p-6 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-card-lg bg-background p-6 text-center shadow-card">
           <Package className="mx-auto size-8 text-gray-300" />
-          <h1 className="mt-3 text-lg font-bold text-midnight">Доставка не найдена</h1>
+          <h1 className="mt-3 text-lg font-bold text-heading">Доставка не найдена</h1>
           <p className="mt-2 text-sm text-gray-500">
             {error ?? 'Проверьте ссылку и попробуйте снова'}
           </p>
@@ -331,7 +331,7 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
           {canGoBack ? (
             <button
               aria-label="Назад"
-              className="flex size-10 items-center justify-center rounded-full bg-white/95 text-midnight shadow-md backdrop-blur"
+              className="flex size-10 items-center justify-center rounded-full bg-background/95 text-heading shadow-raised backdrop-blur"
               onClick={() => window.history.back()}
               type="button"
             >
@@ -340,12 +340,12 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
           ) : (
             <span aria-hidden className="size-10" />
           )}
-          <h1 className="text-base font-bold text-midnight drop-shadow-sm">
+          <h1 className="text-base font-bold text-heading drop-shadow-sm">
             Отслеживание
           </h1>
           <button
             aria-label="Центрировать карту"
-            className="flex size-10 items-center justify-center rounded-full bg-white/95 text-midnight shadow-md backdrop-blur"
+            className="flex size-10 items-center justify-center rounded-full bg-background/95 text-heading shadow-raised backdrop-blur"
             onClick={() => setRecenterNonce((value) => value + 1)}
             type="button"
           >
@@ -356,7 +356,7 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex max-h-[78%] flex-col justify-end">
         <div className="pointer-events-auto mx-auto w-full max-w-lg overflow-y-auto overscroll-contain px-4 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]">
-          <section className="mb-3 flex items-center gap-3 rounded-card bg-white px-3.5 py-3 shadow-lg">
+          <section className="mb-3 flex items-center gap-3 rounded-card bg-background px-3.5 py-3 shadow-raised">
             <div
               className={`flex size-11 shrink-0 items-center justify-center rounded-control text-white ${
                 trackStatus === 'delivered' ? 'bg-success' : 'bg-primary'
@@ -369,7 +369,7 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-midnight">
+              <p className="truncate text-sm font-bold text-heading">
                 {PUBLIC_TRACK_STATUS_TITLES[trackStatus]}
               </p>
               <p className="mt-0.5 text-xs text-gray-500">
@@ -381,9 +381,9 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
             </span>
           </section>
 
-          <section className="rounded-card-lg bg-white px-5 pt-5 pb-5 shadow-2xl">
+          <section className="rounded-card-lg bg-background px-5 pt-5 pb-5 shadow-overlay">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold text-midnight">
+              <h2 className="text-2xl font-bold text-heading">
                 Детали
               </h2>
               {itemsCount > 0 ? (
@@ -401,7 +401,7 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
                     <Clock className="size-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-midnight">{timeWindow}</p>
+                    <p className="text-sm font-bold text-heading">{timeWindow}</p>
                     <p className="mt-0.5 text-xs text-gray-400">Временное окно</p>
                   </div>
                 </div>
@@ -412,12 +412,15 @@ export function PublicDeliveryTrackPage({ token }: { token: string }) {
                   <MapPin className="size-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-midnight">
+                  <p className="text-sm font-bold text-heading">
                     {track.delivery.address}
                   </p>
                   <p className="mt-0.5 text-xs text-gray-400">
                     {addressDetails || 'Адрес доставки'}
                   </p>
+                  {track.delivery.comment?.trim() ? (
+                    <p className="mt-1 text-xs text-gray-600">{track.delivery.comment}</p>
+                  ) : null}
                 </div>
               </div>
             </div>

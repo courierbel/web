@@ -24,7 +24,7 @@ export function DetailPageHeader({
   return (
     <div
       className={cn(
-        'shrink-0 border-b border-gray-200 bg-white px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 md:px-6 md:py-2.5',
+        'shrink-0 border-b border-gray-200 bg-background px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 md:px-6 md:py-2.5',
         className,
       )}
     >

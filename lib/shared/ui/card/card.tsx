@@ -18,7 +18,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'border border-border bg-white shadow-card',
+        'border border-border bg-background shadow-card',
         size === 'lg' ? 'rounded-card-lg' : 'rounded-card',
         padded && (size === 'lg' ? 'p-5' : 'p-4'),
         className,

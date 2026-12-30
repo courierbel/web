@@ -80,13 +80,13 @@ export function CourierPreviousShiftCard({
 
   if (!href) {
     return (
-      <section className="rounded-card-lg bg-white p-4 shadow-card">{body}</section>
+      <section className="rounded-card-lg bg-background p-4 shadow-card">{body}</section>
     );
   }
 
   return (
     <Link
-      className="block rounded-card-lg bg-white p-4 shadow-card transition hover:shadow-raised"
+      className="block rounded-card-lg bg-background p-4 shadow-card transition hover:shadow-raised"
       href={href}
     >
       {body}

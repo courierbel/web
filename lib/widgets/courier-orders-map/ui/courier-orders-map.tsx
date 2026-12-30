@@ -14,6 +14,7 @@ import type { LngLat, YMapLocationRequest } from '@yandex/ymaps3-types';
 
 import type { Route, WaypointType } from '@/lib/entity/route';
 import { YANDEX_MAPS_API_KEY } from '@/lib/shared/config/yandex-maps';
+import { useResolvedTheme } from '@/lib/shared/lib/theme';
 import { Dropdown } from '@/lib/shared/ui/dropdown';
 import { useYmapsReactify } from '@/lib/shared/ui/yandex-map';
 
@@ -85,6 +86,7 @@ export function CourierOrdersMap({
   onLayerChange,
 }: CourierOrdersMapProps) {
   const reactifiedApi = useYmapsReactify();
+  const resolvedTheme = useResolvedTheme();
   const courierPosition = useCourierGeolocation();
   const mapPoints = useMemo<CourierMapPointGroup[]>(() => {
     const groups: CourierMapPointGroup[] = [];
@@ -167,8 +169,13 @@ export function CourierOrdersMap({
 
   return (
     <div className="relative h-full w-full">
-      <YMap className="h-full w-full" location={mapLocation}>
-        <YMapDefaultSchemeLayer />
+      <YMap
+        key={resolvedTheme}
+        className="h-full w-full"
+        location={mapLocation}
+        theme={resolvedTheme}
+      >
+        <YMapDefaultSchemeLayer theme={resolvedTheme} />
         <YMapDefaultFeaturesLayer />
         <YMapListener
           onUpdate={({ location }) => {
@@ -213,7 +220,7 @@ export function CourierOrdersMap({
                 >
                   <Icon className="size-3.5" strokeWidth={2.25} />
                   {hasMultiple ? (
-                    <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-gray-900 text-2xs font-bold text-white">
+                    <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-heading text-2xs font-bold text-background">
                       {point.deliveries.length}
                     </span>
                   ) : null}
@@ -248,7 +255,7 @@ export function CourierOrdersMap({
             <button
               aria-expanded={isLayersOpen}
               aria-label="Слои"
-              className="inline-flex h-10 items-center gap-1.5 rounded-control border border-gray-200 bg-white px-3 text-xs font-bold text-gray-700 shadow-raised transition hover:bg-gray-50"
+              className="inline-flex h-10 items-center gap-1.5 rounded-control border border-gray-200 bg-background px-3 text-xs font-bold text-gray-700 shadow-raised transition hover:bg-gray-50"
               onClick={() => setIsLayersOpen((value) => !value)}
               type="button"
             >
@@ -282,7 +289,7 @@ export function CourierOrdersMap({
           </div>
         </Dropdown>
 
-        <div className="overflow-hidden rounded-control border border-gray-200 bg-white shadow-raised">
+        <div className="overflow-hidden rounded-control border border-gray-200 bg-background shadow-raised">
           <button
             aria-label="Приблизить"
             className="flex size-10 items-center justify-center text-gray-700 transition hover:bg-gray-50"

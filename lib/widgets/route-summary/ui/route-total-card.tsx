@@ -8,6 +8,8 @@ type RouteTotalCardProps = {
   balanceKopecks: number;
   /** Compact variant removes the big icon on the right (for narrow sidebar). */
   compact?: boolean;
+  /** Admin edits bill the customer, so the current user's wallet is hidden. */
+  showBalance?: boolean;
   className?: string;
 };
 
@@ -15,6 +17,7 @@ export function RouteTotalCard({
   totalKopecks,
   balanceKopecks,
   compact = false,
+  showBalance = true,
   className,
 }: RouteTotalCardProps) {
   const balanceAfter = balanceKopecks - totalKopecks;
@@ -47,29 +50,31 @@ export function RouteTotalCard({
         )}
       </div>
 
-      <div className="space-y-2 bg-black/45 px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-2xs font-bold tracking-label text-white/60 uppercase">
-            Ваш текущий баланс
-          </span>
-          <span className="text-sm font-bold text-white">
-            {formatRoutePrice(balanceKopecks)}
-          </span>
+      {showBalance ? (
+        <div className="space-y-2 bg-black/45 px-4 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-2xs font-bold tracking-label text-white/60 uppercase">
+              Ваш текущий баланс
+            </span>
+            <span className="text-sm font-bold text-white">
+              {formatRoutePrice(balanceKopecks)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-2xs font-bold tracking-label text-white/60 uppercase">
+              Остаток после оплаты
+            </span>
+            <span
+              className={cn(
+                'text-sm font-bold',
+                balanceAfter >= 0 ? 'text-success' : 'text-error',
+              )}
+            >
+              {formatRoutePrice(Math.max(balanceAfter, 0))}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-2xs font-bold tracking-label text-white/60 uppercase">
-            Остаток после оплаты
-          </span>
-          <span
-            className={cn(
-              'text-sm font-bold',
-              balanceAfter >= 0 ? 'text-success' : 'text-error',
-            )}
-          >
-            {formatRoutePrice(Math.max(balanceAfter, 0))}
-          </span>
-        </div>
-      </div>
+      ) : null}
     </section>
   );
 }

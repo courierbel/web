@@ -16,6 +16,7 @@ import {
   formatRoutePrice,
   formatShortDateTime,
   getRouteCourierLabel,
+  canCustomerEditRoute,
   getRouteKanbanColumn,
   getRoutePaymentWindows,
   RouteStatusBadge,
@@ -66,7 +67,7 @@ function CourierCard({ route }: { route: Route }) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-card border border-border bg-white px-4 py-3.5 shadow-card">
+    <div className="flex items-center gap-3 rounded-card border border-border bg-background px-4 py-3.5 shadow-card">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-midnight text-sm font-bold text-white">
         <User className="size-5" />
       </span>
@@ -93,7 +94,7 @@ function CustomerDeliveryDetailDesktop({
   const routeDistance = route.paymentComponents?.distance;
   const [isEditing, setIsEditing] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
-  const canEdit = status === 'waiting';
+  const canEdit = canCustomerEditRoute(route);
   const waypoints = useMemo(
     () => sortWaypointsById(route.waypoints),
     [route.waypoints],
@@ -137,7 +138,7 @@ function CustomerDeliveryDetailDesktop({
         title={`Доставка ${formatRouteNumber(route.id)}`}
       />
       {editError ? (
-        <p className="shrink-0 bg-white px-4 pb-2 text-xs text-error md:px-6">{editError}</p>
+        <p className="shrink-0 bg-background px-4 pb-2 text-xs text-error md:px-6">{editError}</p>
       ) : null}
 
       <PageContainer>

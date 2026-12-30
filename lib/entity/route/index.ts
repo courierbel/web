@@ -117,20 +117,25 @@ export {
 } from './lib/format-route';
 export { findPaymentWindow, paymentWindowKey } from './lib/payment';
 export {
-  isPlaceholderDeliveryItem,
-  PLACEHOLDER_DELIVERY_ITEMS,
-} from './lib/placeholder-item';
+  getDeliveryWindowMinutes,
+  getDeliveryWindowPriceKopecks,
+  getMaxExactStartBeforeNext,
+  getMinStartAfterWaypoint,
+  getWaypointStart,
+  isExactWaypointArrival,
+  parseWaypointArrival,
+} from './lib/waypoint-arrival-order';
+export { isPlaceholderDeliveryItem, PLACEHOLDER_DELIVERY_ITEMS } from './lib/placeholder-item';
 export {
+  canAdminEditRoute,
+  canCustomerEditRoute,
   getPickupWaypoint,
   getRouteKanbanColumn,
   groupRoutesByKanbanColumn,
   ROUTE_KANBAN_COLUMNS,
 } from './lib/route-kanban-status';
 export type { RouteKanbanColumn } from './lib/route-kanban-status';
-export {
-  computeRouteOrderStatus,
-  ROUTE_ORDER_STATUS_META,
-} from './lib/route-order-status';
+export { computeRouteOrderStatus, ROUTE_ORDER_STATUS_META } from './lib/route-order-status';
 export type { RouteOrderStatus, RouteOrderStatusMeta } from './lib/route-order-status';
 export {
   formatRouteNumber,
@@ -154,6 +159,7 @@ export {
   selectPickupWaypointId,
 } from './model/draft-selectors';
 export {
+  beginEditingDraft,
   clearDraft,
   clearDraftError,
   draftRouteReducer,

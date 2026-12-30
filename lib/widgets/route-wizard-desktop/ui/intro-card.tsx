@@ -23,7 +23,7 @@ const RULES = [
 
 export function IntroCard({ onDismiss }: IntroCardProps) {
   return (
-    <section className="relative overflow-hidden rounded-card-lg border border-gray-200 bg-white p-5">
+    <section className="relative overflow-hidden rounded-card-lg border border-gray-200 bg-background p-5">
       <div className="flex items-start gap-4">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary-tint text-primary">
           <Route className="size-5" />
@@ -44,7 +44,7 @@ export function IntroCard({ onDismiss }: IntroCardProps) {
                 key={step.title}
                 className="flex items-center gap-3 rounded-control bg-gray-50 px-3 py-2"
               >
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-primary">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-background text-xs font-bold text-primary">
                   {index + 1}
                 </div>
                 <div className="min-w-0">
